@@ -1,0 +1,6 @@
+# Dependances Python du projet (on en ajoute a chaque etape)
+# Installation :  python -m pip install -r requirements.txt
+
+# --- Etape 2 : base de donnees ---
+psycopg[binary]>=3.2,<4
+python-dotenv>=1.0,<2
