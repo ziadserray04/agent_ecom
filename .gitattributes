@@ -1,0 +1,7 @@
+# Fichiers executes sous Linux (Docker) : toujours LF
+*.sh          text eol=lf
+Dockerfile    text eol=lf
+*.Dockerfile  text eol=lf
+
+# Donnees compressees : jamais modifiees par Git
+*.gz          binary

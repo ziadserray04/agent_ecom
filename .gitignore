@@ -1,8 +1,44 @@
+# ---------- Deja present dans le depot ----------
 .cache/
 __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
 kaggle.json
 data/local/
 *.part
+
+# ---------- Python ----------
+venv/
+env/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---------- Node.js / Next.js ----------
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# ---------- Secrets ----------
+*.pem
+*.key
+secrets/
+
+# ---------- Docker / donnees locales ----------
+pgdata/
+*.log
+
+# ---------- Editeurs et Windows ----------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
