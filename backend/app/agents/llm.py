@@ -1,0 +1,144 @@
+"""
+Couche LLM (Ollama, en local). Le LLM ne sert qu'a deux choses :
+1. classify() : comprendre la demande (intention + categorie), en JSON impose par un schema ;
+2. write()    : rediger une reponse en anglais A PARTIR DES FAITS fournis (jamais de memoire).
+
+Si Ollama ne repond pas, des regles simples (mots-cles) prennent le relais :
+le chatbot repond moins finement, mais il ne plante pas.
+"""
+import json
+import re
+from typing import Literal, Protocol
+
+from pydantic import BaseModel, Field
+
+from app.config import get_settings
+
+Intent = Literal["order_tracking", "complaint", "ticket_status", "human_handoff", "other"]
+Category = Literal["late_delivery", "not_received", "damaged_product", "wrong_item",
+                   "refund_request", "other", "none"]
+
+
+class TriageResult(BaseModel):
+    """Ce que l'agent de tri comprend d'un message client."""
+    intent: Intent = Field(description="What the customer wants.")
+    complaint_category: Category = Field(
+        default="none", description="Type of problem if intent is complaint, otherwise none.")
+
+
+class LLM(Protocol):
+    """Interface commune : le vrai LLM (Ollama) et le faux LLM des tests la respectent."""
+    def classify(self, message: str, history: list[dict]) -> TriageResult: ...
+    def write(self, task: str, facts: dict, message: str) -> str: ...
+
+
+TRIAGE_PROMPT = """You classify customer support messages for an online store.
+Return JSON with two fields.
+intent, one of:
+- "order_tracking": where is my order, order status, delivery date
+- "complaint": a problem with an order (late, not received, damaged, wrong item, refund request)
+- "ticket_status": asks about an existing ticket, claim or complaint follow-up
+- "human_handoff": wants to talk to a human, an advisor or a real person
+- "other": anything else (greetings, questions unrelated to orders)
+complaint_category: if intent is "complaint", one of "late_delivery", "not_received",
+"damaged_product", "wrong_item", "refund_request", "other"; otherwise "none"."""
+
+WRITER_PROMPT = """You are a customer support assistant for an online store.
+Write a short, friendly reply in English (2 to 4 sentences).
+STRICT RULES:
+- Use ONLY the information in FACTS. Never invent dates, amounts, statuses, delays or promises.
+- If something is not in FACTS, say that you do not have this information.
+- Do not show JSON or field names. You may quote the order id and the ticket number from FACTS."""
+
+
+class OllamaLLM:
+    """LLM local servi par Ollama (modele et adresse lus dans .env)."""
+
+    def __init__(self) -> None:
+        from langchain_ollama import ChatOllama
+
+        settings = get_settings()
+        options = {
+            "model": settings.ollama_model,
+            "base_url": settings.ollama_base_url,
+            "temperature": 0,
+            "client_kwargs": {"timeout": settings.ollama_timeout},
+        }
+        if settings.ollama_think is not None:
+            options["reasoning"] = settings.ollama_think
+        self._chat = ChatOllama(**options)
+        self._classifier = self._chat.with_structured_output(TriageResult)
+
+    def classify(self, message: str, history: list[dict]) -> TriageResult:
+        contexte = "\n".join(f"{tour['role']}: {tour['content']}" for tour in history[-4:])
+        demande = f"Conversation so far:\n{contexte or '(none)'}\n\nNew customer message:\n{message}"
+        return self._classifier.invoke([("system", TRIAGE_PROMPT), ("human", demande)])
+
+    def write(self, task: str, facts: dict, message: str) -> str:
+        faits = json.dumps(facts, ensure_ascii=False, default=str, indent=1)
+        demande = f"FACTS:\n{faits}\n\nTASK: {task}\n\nCUSTOMER MESSAGE: {message}"
+        reponse = self._chat.invoke([("system", WRITER_PROMPT), ("human", demande)])
+        return str(reponse.content).strip()
+
+
+# ---------------------------------------------------------------------------
+# Regles sans LLM : utilisees en priorite (demande d'humain, identifiants)
+# et en secours si Ollama ne repond pas.
+# ---------------------------------------------------------------------------
+ORDER_ID = re.compile(r"\b[0-9a-f]{32}\b", re.IGNORECASE)
+TICKET_NUMERO = re.compile(r"(?:ticket|claim|case)\s*(?:number|no\.?|n\.?)?\s*#?\s*(\d{1,9})\b|#(\d{1,9})\b",
+                           re.IGNORECASE)
+
+MOTS_HUMAIN = re.compile(
+    r"\b(human|real person|a person|someone|advisor|adviser|representative|operator|"
+    r"customer service agent|live agent|talk to an agent|speak to an agent)\b", re.IGNORECASE)
+
+MOTS_CATEGORIES = [
+    ("refund_request", r"\b(refund|money back|reimburs\w*|chargeback)\b"),
+    ("damaged_product", r"\b(damaged|broken|defective|cracked|faulty|scratched)\b"),
+    ("wrong_item", r"\b(wrong (item|product|size|color|colour|order)|not what i ordered|different (item|product))\b"),
+    ("not_received", r"\b(not received|never received|never arrived|didn'?t receive|did not receive|"
+                     r"haven'?t received|have not received|lost|missing)\b"),
+    ("late_delivery", r"\b(late|delay(ed)?|still waiting|taking too long|overdue|not arrived yet)\b"),
+]
+MOTS_TICKET = re.compile(r"\b(ticket|claim|case|complaint)\b", re.IGNORECASE)
+MOTS_SUIVI = re.compile(r"\b(update|status|news|follow[- ]?up|progress|answer|response)\b", re.IGNORECASE)
+MOTS_COMMANDE = re.compile(
+    r"\b(where|status|track(ing)?|deliver(y|ed)?|arrive|arrival|shipped|shipping|order)\b", re.IGNORECASE)
+
+
+def extract_order_id(message: str) -> str | None:
+    trouve = ORDER_ID.search(message)
+    return trouve.group(0).lower() if trouve else None
+
+
+def extract_ticket_id(message: str) -> int | None:
+    trouve = TICKET_NUMERO.search(message)
+    if not trouve:
+        return None
+    return int(trouve.group(1) or trouve.group(2))
+
+
+def wants_human(message: str) -> bool:
+    return bool(MOTS_HUMAIN.search(message))
+
+
+def complaint_category(message: str) -> str | None:
+    for categorie, motif in MOTS_CATEGORIES:
+        if re.search(motif, message, re.IGNORECASE):
+            return categorie
+    return None
+
+
+def classify_with_rules(message: str) -> TriageResult:
+    """Classification de secours, sans LLM."""
+    if wants_human(message):
+        return TriageResult(intent="human_handoff")
+    if MOTS_TICKET.search(message) and MOTS_SUIVI.search(message):
+        return TriageResult(intent="ticket_status")
+    categorie = complaint_category(message)
+    if categorie:
+        return TriageResult(intent="complaint", complaint_category=categorie)
+    if MOTS_COMMANDE.search(message):
+        return TriageResult(intent="order_tracking")
+    return TriageResult(intent="other")

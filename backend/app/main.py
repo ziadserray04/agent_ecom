@@ -1,37 +1,55 @@
 """
-API du support client e-commerce - Etape 3 : consultation des commandes.
+API du support client e-commerce.
+Etape 3 : consultation des commandes. Etape 5 : chat multi-agents et tickets.
 
 Lancement (depuis la racine du depot, .venv active) :
     uvicorn app.main:app --reload --app-dir backend --reload-dir backend
 Documentation interactive : http://127.0.0.1:8000/docs
 """
+import uuid
+from functools import lru_cache
 from typing import Annotated
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Path, Request, status
 from fastapi.responses import JSONResponse
 
-from app import orders
+from app import orders, tickets
+from app.agents.graph import run_turn
+from app.agents.llm import LLM, OllamaLLM
 from app.db import get_conn
 from app.schemas import (
     ID_OLIST,
+    ChatRequest,
+    ChatResponse,
     DemoLoginRequest,
     HealthResponse,
     OrderDetail,
     OrderListResponse,
+    TicketDetail,
+    TicketListResponse,
     TokenResponse,
 )
 from app.security import create_token, get_current_customer
 
 app = FastAPI(
     title="Agent E-commerce API",
-    version="0.3.0",
+    version="0.5.0",
     description="Customer support API on the Olist dataset (PFA EMSI, project 43).",
 )
 
+
+@lru_cache
+def get_llm() -> LLM:
+    """Le LLM local (Ollama), cree une seule fois. Remplace par un faux LLM dans les tests."""
+    return OllamaLLM()
+
+
 Conn = Annotated[psycopg.Connection, Depends(get_conn)]
 CurrentCustomer = Annotated[str, Depends(get_current_customer)]
+Llm = Annotated[LLM, Depends(get_llm)]
 OrderId = Annotated[str, Path(pattern=ID_OLIST, description="Olist order id (32 hex characters)")]
+TicketId = Annotated[int, Path(ge=1, description="Ticket number")]
 
 
 @app.exception_handler(psycopg.OperationalError)
@@ -74,3 +92,26 @@ def my_order(order_id: OrderId, customer: CurrentCustomer, conn: Conn) -> dict:
     if detail is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Order not found")
     return detail
+
+
+@app.post("/chat", response_model=ChatResponse, tags=["chat"])
+def chat(body: ChatRequest, customer: CurrentCustomer, conn: Conn, llm: Llm) -> dict:
+    """Envoie un message a l'assistant. Garde le conversation_id pour continuer la conversation."""
+    conversation_id = body.conversation_id or uuid.uuid4().hex
+    resultat = run_turn(conn, llm, customer, conversation_id, body.message)
+    return {"conversation_id": conversation_id, **resultat}
+
+
+@app.get("/me/tickets", response_model=TicketListResponse, tags=["tickets"])
+def my_tickets(customer: CurrentCustomer, conn: Conn) -> dict:
+    """Tickets du client connecte (et seulement les siens)."""
+    return {"customer_unique_id": customer, "tickets": tickets.list_tickets(conn, customer)}
+
+
+@app.get("/me/tickets/{ticket_id}", response_model=TicketDetail, tags=["tickets"])
+def my_ticket(ticket_id: TicketId, customer: CurrentCustomer, conn: Conn) -> dict:
+    """Detail d'un ticket et son historique. 404 s'il n'existe pas OU s'il est a un autre client."""
+    ticket = tickets.get_ticket_for_customer(conn, customer, ticket_id)
+    if ticket is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ticket not found")
+    return ticket
