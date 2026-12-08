@@ -160,3 +160,10 @@ def test_memoire_separee_par_client(tx, echantillon):
     autre_client = proprietaire(tx, echantillon["autre_commande"])
     reponse = dire(tx, autre_client, conversation, "Where is my order?")  # meme numero de conversation
     assert order_id not in reponse["reply"]
+
+
+@pytest.fixture(autouse=True)
+def client_sans_ticket(tx, echantillon):
+    """Dans la transaction de test (annulee a la fin), le client part sans aucun ticket :
+    les tickets crees a la main (chat, console) ne faussent pas les tests."""
+    tx.execute("DELETE FROM tickets WHERE customer_unique_id = %s", (echantillon["client"],))

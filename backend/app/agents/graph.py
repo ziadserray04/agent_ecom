@@ -6,6 +6,7 @@ Graphe LangGraph du support client : 4 agents specialises.
                      |               +-------------------------------> END
                      +-> ticket_status ---------------------------> END
                      +-> escalation ------------------------------> END
+                     +-> handoff (conversation deja chez un humain) -> END
                      +-> fallback --+-> (2 incomprehensions) escalation -> END
                                     +-------------------------------> END
 
@@ -31,7 +32,8 @@ from app.agents.llm import (LLM, TriageResult, classify_with_rules, complaint_ca
 # Memoire des conversations (en RAM : perdue au redemarrage de l'API).
 CHECKPOINTER = InMemorySaver()
 ROUTES = {"order_tracking": "tracking", "complaint": "complaints",
-          "ticket_status": "ticket_status", "human_handoff": "escalation"}
+          "ticket_status": "ticket_status", "human_handoff": "escalation", "handoff": "handoff"}
+CURRENCY = "BRL (Brazilian real, written R$)"
 REFUND_NOTE = "Refunds are simulated in this demo and must be approved by an advisor."
 
 
@@ -43,6 +45,7 @@ class SupportState(TypedDict, total=False):
     pending_intent: str | None    # demande en attente d'un numero de commande
     pending_category: str | None
     misunderstood: int            # messages incompris d'affilee
+    handoff_ticket_id: int | None # ticket transfere : un conseiller humain a la main
     # --- remis a zero a chaque message ---
     message: str
     intent: str
@@ -84,6 +87,7 @@ def faits_suivi(detail: dict) -> dict:
         "days_late": detail["days_late"],
         "number_of_items": len(detail["items"]),
         "order_total": detail["order_total"],
+        "currency": CURRENCY,
     }
 
 
@@ -136,6 +140,14 @@ def construire_graphe(services: Services):
                "escalation_reason": None, "source": "template", "llm_available": True,
                "pending_intent": None, "pending_category": None,
                "history": tour("user", message)}
+        # Conversation deja transferee a un conseiller : on lui fait suivre le message.
+        ticket_humain = state.get("handoff_ticket_id")
+        if ticket_humain:
+            ticket = tickets.get_ticket_for_customer(conn, state["customer_id"], ticket_humain)
+            if ticket and ticket["status"] in tickets.OPEN_STATUSES:
+                return {**maj, "intent": "handoff", "category": "none", "ticket_id": ticket_humain}
+            maj["handoff_ticket_id"] = None  # ticket resolu ou ferme : les agents reprennent la main
+
         order_id = extract_order_id(message)
         if order_id:
             maj["order_id"] = order_id
@@ -200,6 +212,7 @@ def construire_graphe(services: Services):
             "problem": templates.CATEGORY_LABELS.get(categorie, categorie),
             "new_ticket": nouveau,
             "refund_requested_amount": ticket["refund_amount"] if ticket["refund_status"] == "requested" else None,
+            "currency": CURRENCY,
         }
         if faits["refund_requested_amount"] is not None:
             faits["refund_note"] = REFUND_NOTE
@@ -240,10 +253,22 @@ def construire_graphe(services: Services):
                       or tickets.create_ticket(conn, client, order_id, "human_request", state["message"]))
             ticket_id = ticket["ticket_id"]
         tickets.escalate_ticket(conn, client, ticket_id, raison)
+        # Le conseiller doit voir la conversation : on copie les derniers echanges dans le ticket.
+        extrait = "\n".join(f"{t['role']}: {t['content']}" for t in state.get("history", [])[-6:])
+        if extrait:
+            tickets.add_event(conn, ticket_id, "system", "conversation", extrait)
         transfert = templates.escalation(ticket_id)
         texte = f"{state['reply']} {transfert}" if state.get("reply") else transfert
         return {"agent": "escalation", "reply": texte, "ticket_id": ticket_id, "escalated": True,
-                "escalation_reason": raison, "misunderstood": 0,
+                "escalation_reason": raison, "misunderstood": 0, "handoff_ticket_id": ticket_id,
+                "history": tour("assistant", texte, "escalation")}
+
+    def handoff(state: SupportState) -> dict:
+        """Conversation chez un conseiller : le message du client est ajoute a son ticket."""
+        ticket_id = state["handoff_ticket_id"]
+        tickets.add_event(conn, ticket_id, "customer", "message", state["message"])
+        texte = templates.forwarded(ticket_id)
+        return {"agent": "escalation", "reply": texte, "ticket_id": ticket_id, "escalated": True,
                 "history": tour("assistant", texte, "escalation")}
 
     def fallback(state: SupportState) -> dict:
@@ -273,15 +298,15 @@ def construire_graphe(services: Services):
     graphe = StateGraph(SupportState)
     for nom, fonction in [("triage", triage), ("tracking", tracking), ("complaints", complaints),
                           ("ticket_status", ticket_status), ("escalation", escalation),
-                          ("fallback", fallback)]:
+                          ("handoff", handoff), ("fallback", fallback)]:
         graphe.add_node(nom, fonction)
     graphe.add_edge(START, "triage")
     graphe.add_conditional_edges("triage", apres_triage, {
         "tracking": "tracking", "complaints": "complaints", "ticket_status": "ticket_status",
-        "escalation": "escalation", "fallback": "fallback"})
+        "escalation": "escalation", "handoff": "handoff", "fallback": "fallback"})
     graphe.add_conditional_edges("complaints", vers_escalade, {"escalation": "escalation", "end": END})
     graphe.add_conditional_edges("fallback", vers_escalade, {"escalation": "escalation", "end": END})
-    for nom in ("tracking", "ticket_status", "escalation"):
+    for nom in ("tracking", "ticket_status", "escalation", "handoff"):
         graphe.add_edge(nom, END)
     return graphe.compile(checkpointer=CHECKPOINTER)
 

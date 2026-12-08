@@ -114,3 +114,8 @@ def greeting() -> str:
 
 def thanks() -> str:
     return "You're welcome! Is there anything else I can help you with?"
+
+
+def forwarded(ticket_id: int) -> str:
+    return (f"Your message has been forwarded to the advisor handling ticket #{ticket_id}. "
+            "Their reply will appear here.")

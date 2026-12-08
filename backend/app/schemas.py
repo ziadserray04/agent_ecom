@@ -125,3 +125,42 @@ class TicketDetail(TicketSummary):
     description: str
     escalation_reason: str | None
     events: list[TicketEvent]
+
+
+# --- Etape 6 : console conseiller ---
+TICKET_STATUSES = r"^(open|waiting_advisor|in_progress|resolved|closed)$"
+
+
+class AdvisorLoginRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=200)
+
+
+class AdvisorTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+
+
+class AdvisorTicketSummary(TicketSummary):
+    customer_unique_id: str
+
+
+class AdvisorTicketListResponse(BaseModel):
+    tickets: list[AdvisorTicketSummary]
+
+
+class AdvisorTicketDetail(TicketDetail):
+    customer_unique_id: str
+    order: OrderDetail | None = None
+
+
+class AdvisorReplyRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+
+
+class StatusUpdateRequest(BaseModel):
+    status: str = Field(pattern=TICKET_STATUSES, examples=["resolved"])
+
+
+class RefundDecisionRequest(BaseModel):
+    approve: bool

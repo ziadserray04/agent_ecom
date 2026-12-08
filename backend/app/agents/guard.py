@@ -2,7 +2,8 @@
 Garde-fou anti-hallucination.
 
 Une reponse redigee par le LLM n'est acceptee que si chaque nombre, chaque mois et
-chaque identifiant de commande qu'elle contient se retrouve dans les FAITS lus en base.
+chaque identifiant de commande qu'elle contient se retrouve dans les FAITS lus en base,
+et si elle n'utilise pas une autre devise que le real bresilien (R$).
 Sinon, on la remplace par une reponse modele (template) construite uniquement avec ces faits.
 """
 import re
@@ -19,6 +20,10 @@ MOIS = {
 # "may" est exclu : c'est aussi un verbe tres courant ("it may take...").
 MOT_MOIS = re.compile(
     r"\b(" + "|".join(sorted((m for m in MOIS if m != "may"), key=len, reverse=True)) + r")\b",
+    re.IGNORECASE)
+# Les montants Olist sont en reais bresiliens : "R$ 72.19" est accepte, "$72.19" ou "euros" non.
+DEVISE_ETRANGERE = re.compile(
+    r"(?<![Rr])\$|\bUSD\b|\bdollars?\b|\u20ac|\bEUR\b|\beuros?\b|\u00a3|\bGBP\b|\bMAD\b|\bdirhams?\b",
     re.IGNORECASE)
 TAILLE_MAX = 1500
 
@@ -67,4 +72,5 @@ def verifier(reponse: str, faits: dict) -> tuple[bool, list[str]]:
     texte = re.sub(r"(?<=\d),(?=\d{3}\b)", "", texte)  # 1,234.56 -> 1234.56
     inventes += [n for n in NOMBRE.findall(texte) if normaliser(n) not in nombres]
     inventes += [m for m in MOT_MOIS.findall(texte) if MOIS[m.lower()] not in mois]
+    inventes += DEVISE_ETRANGERE.findall(texte)
     return not inventes, inventes

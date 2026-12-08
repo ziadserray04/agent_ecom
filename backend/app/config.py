@@ -21,6 +21,10 @@ class Settings:
     ollama_model: str
     ollama_think: bool | None
     ollama_timeout: float
+    ollama_keep_alive: str
+    ollama_max_tokens: int
+    llm_writing: bool
+    advisor_code: str
 
 
 def _bool_ou_rien(valeur: str) -> bool | None:
@@ -49,4 +53,14 @@ def get_settings() -> Settings:
         ollama_model=os.getenv("OLLAMA_MODEL", "qwen3.5:4b").strip(),
         ollama_think=_bool_ou_rien(os.getenv("OLLAMA_THINK", "false")),
         ollama_timeout=float(os.getenv("OLLAMA_TIMEOUT", "120")),
+        ollama_keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "30m").strip(),
+        ollama_max_tokens=int(os.getenv("OLLAMA_MAX_TOKENS", "160")),
+        llm_writing=_bool_ou_rien(os.getenv("LLM_WRITING", "true")) is not False,
+        advisor_code=os.getenv("ADVISOR_CODE", "").strip(),
     )
+
+
+def frontend_origins() -> list[str]:
+    """Adresses de l'interface web autorisees a appeler l'API (CORS)."""
+    valeur = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    return [origine.strip() for origine in valeur.split(",") if origine.strip()]

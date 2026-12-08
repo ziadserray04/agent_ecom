@@ -112,3 +112,85 @@ def get_ticket_for_customer(conn, customer_unique_id: str, ticket_id: int) -> di
                     "WHERE ticket_id = %s ORDER BY event_id", (ticket_id,))
         ticket["events"] = cur.fetchall()
     return _propre(ticket)
+
+
+# ---------------------------------------------------------------------------
+# Console conseiller (Etape 6) : acces a TOUS les tickets.
+# Ces fonctions ne sont appelees que par les routes reservees au role "advisor".
+# ---------------------------------------------------------------------------
+SQL_ADVISOR_LIST = """
+    SELECT t.*, e.message AS last_message, e.created_at AS last_event_at
+    FROM tickets t
+    LEFT JOIN LATERAL (
+        SELECT message, created_at FROM ticket_events
+        WHERE ticket_id = t.ticket_id
+        ORDER BY event_id DESC
+        LIMIT 1
+    ) e ON true
+    WHERE (%(status)s::text IS NULL OR t.status = %(status)s::text)
+      AND (%(escalated)s::boolean IS NULL OR t.escalated = %(escalated)s::boolean)
+    ORDER BY (t.status = 'waiting_advisor') DESC,
+             CASE t.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
+             t.ticket_id DESC
+    LIMIT 200
+"""
+
+
+def list_all_tickets(conn, status: str | None = None, escalated: bool | None = None) -> list[dict]:
+    """Tous les tickets (filtres optionnels) : les transferts en attente d'abord."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(SQL_ADVISOR_LIST, {"status": status, "escalated": escalated})
+        return [_propre(ticket) for ticket in cur.fetchall()]
+
+
+def get_ticket(conn, ticket_id: int) -> dict | None:
+    """Ticket + historique, SANS filtre client : reserve a la console conseiller."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT * FROM tickets WHERE ticket_id = %s", (ticket_id,))
+        ticket = cur.fetchone()
+        if ticket is None:
+            return None
+        cur.execute("SELECT author, event_type, message, created_at FROM ticket_events "
+                    "WHERE ticket_id = %s ORDER BY event_id", (ticket_id,))
+        ticket["events"] = cur.fetchall()
+    return _propre(ticket)
+
+
+def advisor_reply(conn, ticket_id: int, message: str) -> dict | None:
+    """Le conseiller repond : le message est ajoute au ticket, le ticket passe 'in_progress'."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE tickets SET updated_at = now(), status = CASE WHEN status IN "
+            "('open', 'waiting_advisor') THEN 'in_progress' ELSE status END "
+            "WHERE ticket_id = %s RETURNING ticket_id", (ticket_id,))
+        if cur.fetchone() is None:
+            return None
+    add_event(conn, ticket_id, "advisor", "message", message)
+    return get_ticket(conn, ticket_id)
+
+
+def set_status(conn, ticket_id: int, statut: str) -> dict | None:
+    with conn.cursor() as cur:
+        cur.execute("UPDATE tickets SET status = %s, updated_at = now() WHERE ticket_id = %s "
+                    "RETURNING ticket_id", (statut, ticket_id))
+        if cur.fetchone() is None:
+            return None
+    add_event(conn, ticket_id, "advisor", "status_change", f"Status changed to {statut}.")
+    return get_ticket(conn, ticket_id)
+
+
+def decide_refund(conn, ticket_id: int, approve: bool) -> dict | None:
+    """Valide ou refuse un remboursement SIMULE. None s'il n'y a pas de demande en attente."""
+    decision = "approved_simulated" if approve else "rejected"
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("UPDATE tickets SET refund_status = %s, updated_at = now() "
+                    "WHERE ticket_id = %s AND refund_status = 'requested' RETURNING refund_amount",
+                    (decision, ticket_id))
+        ligne = cur.fetchone()
+    if ligne is None:
+        return None
+    montant = float(ligne["refund_amount"] or 0)
+    message = (f"Simulated refund of R$ {montant:.2f} approved by an advisor." if approve
+               else "Refund request rejected by an advisor.")
+    add_event(conn, ticket_id, "advisor", "refund", message)
+    return get_ticket(conn, ticket_id)

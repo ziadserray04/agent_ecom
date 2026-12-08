@@ -3,6 +3,12 @@ Couche LLM (Ollama, en local). Le LLM ne sert qu'a deux choses :
 1. classify() : comprendre la demande (intention + categorie), en JSON impose par un schema ;
 2. write()    : rediger une reponse en anglais A PARTIR DES FAITS fournis (jamais de memoire).
 
+Pour aller vite sur un PC sans carte graphique :
+- les demandes evidentes ("where is my order", "refund", "talk to a person"...) sont reconnues
+  par des regles, sans appeler le LLM (reponse instantanee) ; le LLM traite les cas ambigus ;
+- les reponses sont courtes (OLLAMA_MAX_TOKENS) et le modele reste en memoire (OLLAMA_KEEP_ALIVE) ;
+- LLM_WRITING=false : reponses modeles uniquement (instantanees et exactes).
+
 Si Ollama ne repond pas, des regles simples (mots-cles) prennent le relais :
 le chatbot repond moins finement, mais il ne plante pas.
 """
@@ -44,10 +50,11 @@ complaint_category: if intent is "complaint", one of "late_delivery", "not_recei
 "damaged_product", "wrong_item", "refund_request", "other"; otherwise "none"."""
 
 WRITER_PROMPT = """You are a customer support assistant for an online store.
-Write a short, friendly reply in English (2 to 4 sentences).
+Write a short, friendly reply in English (2 or 3 sentences).
 STRICT RULES:
 - Use ONLY the information in FACTS. Never invent dates, amounts, statuses, delays or promises.
 - If something is not in FACTS, say that you do not have this information.
+- Amounts are in Brazilian reais: write them like R$ 72.19 (never $ alone, never another currency).
 - Do not show JSON or field names. You may quote the order id and the ticket number from FACTS."""
 
 
@@ -62,19 +69,27 @@ class OllamaLLM:
             "model": settings.ollama_model,
             "base_url": settings.ollama_base_url,
             "temperature": 0,
+            "keep_alive": settings.ollama_keep_alive,
+            "num_predict": settings.ollama_max_tokens,
             "client_kwargs": {"timeout": settings.ollama_timeout},
         }
         if settings.ollama_think is not None:
             options["reasoning"] = settings.ollama_think
+        self._ecrit = settings.llm_writing
         self._chat = ChatOllama(**options)
         self._classifier = self._chat.with_structured_output(TriageResult)
 
     def classify(self, message: str, history: list[dict]) -> TriageResult:
+        evident = classify_confident(message)
+        if evident is not None:
+            return evident  # cas evident : pas besoin du LLM
         contexte = "\n".join(f"{tour['role']}: {tour['content']}" for tour in history[-4:])
         demande = f"Conversation so far:\n{contexte or '(none)'}\n\nNew customer message:\n{message}"
         return self._classifier.invoke([("system", TRIAGE_PROMPT), ("human", demande)])
 
     def write(self, task: str, facts: dict, message: str) -> str:
+        if not self._ecrit:
+            return ""  # reponse vide -> le garde-fou la rejette -> reponse modele (instantanee)
         faits = json.dumps(facts, ensure_ascii=False, default=str, indent=1)
         demande = f"FACTS:\n{faits}\n\nTASK: {task}\n\nCUSTOMER MESSAGE: {message}"
         reponse = self._chat.invoke([("system", WRITER_PROMPT), ("human", demande)])
@@ -105,6 +120,9 @@ MOTS_TICKET = re.compile(r"\b(ticket|claim|case|complaint)\b", re.IGNORECASE)
 MOTS_SUIVI = re.compile(r"\b(update|status|news|follow[- ]?up|progress|answer|response)\b", re.IGNORECASE)
 MOTS_COMMANDE = re.compile(
     r"\b(where|status|track(ing)?|deliver(y|ed)?|arrive|arrival|shipped|shipping|order)\b", re.IGNORECASE)
+SUIVI_EVIDENT = re.compile(
+    r"\b(where is|where's|track(ing)?|status of|when will .{0,40}(arrive|come|be delivered)|"
+    r"has .{0,30}(shipped|been sent))\b", re.IGNORECASE)
 
 
 def extract_order_id(message: str) -> str | None:
@@ -127,6 +145,20 @@ def complaint_category(message: str) -> str | None:
     for categorie, motif in MOTS_CATEGORIES:
         if re.search(motif, message, re.IGNORECASE):
             return categorie
+    return None
+
+
+def classify_confident(message: str) -> TriageResult | None:
+    """Demandes evidentes, reconnues sans LLM. None = message ambigu : on demande au LLM."""
+    if wants_human(message):
+        return TriageResult(intent="human_handoff")
+    if MOTS_TICKET.search(message) and MOTS_SUIVI.search(message):
+        return TriageResult(intent="ticket_status")
+    categorie = complaint_category(message)
+    if categorie:
+        return TriageResult(intent="complaint", complaint_category=categorie)
+    if SUIVI_EVIDENT.search(message):
+        return TriageResult(intent="order_tracking")
     return None
 
 
