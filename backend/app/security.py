@@ -44,3 +44,15 @@ def get_current_customer(
     if payload.get("role") != "customer" or not payload.get("sub"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Customer access only")
     return payload["sub"]
+
+
+def get_current_advisor(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> str:
+    """Dependance FastAPI : n'accepte que les jetons du role conseiller (advisor)."""
+    if credentials is None:
+        raise _refus("Missing token")
+    payload = decode_token(credentials.credentials)
+    if payload.get("role") != "advisor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Advisor access only")
+    return payload.get("sub") or "advisor"

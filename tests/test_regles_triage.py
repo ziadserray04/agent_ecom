@@ -1,7 +1,8 @@
 """Tests unitaires des regles sans LLM (identifiants, mots-cles, classification de secours)."""
 import pytest
 
-from app.agents.llm import classify_with_rules, extract_order_id, extract_ticket_id, wants_human
+from app.agents.llm import (classify_confident, classify_with_rules, extract_order_id,
+                            extract_ticket_id, wants_human)
 
 
 def test_extract_order_id():
@@ -39,3 +40,23 @@ def test_demande_d_humain():
 def test_classification_de_secours(message, intention, categorie):
     resultat = classify_with_rules(message)
     assert (resultat.intent, resultat.complaint_category) == (intention, categorie)
+
+
+@pytest.mark.parametrize("message, intention", [
+    ("Where is my order?", "order_tracking"),
+    ("When will my package arrive?", "order_tracking"),
+    ("My package arrived damaged", "complaint"),
+    ("Any update on my ticket?", "ticket_status"),
+    ("I want to talk to a real person", "human_handoff"),
+])
+def test_cas_evidents_sans_llm(message, intention):
+    assert classify_confident(message).intent == intention
+
+
+@pytest.mark.parametrize("message", [
+    "I have a problem with my order",
+    "Can you help me?",
+    "Hello there",
+])
+def test_cas_ambigus_laisses_au_llm(message):
+    assert classify_confident(message) is None
