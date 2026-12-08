@@ -83,3 +83,22 @@ def entetes(api, echantillon):
     reponse = api.post("/auth/demo-login", json={"customer_unique_id": echantillon["client"]})
     assert reponse.status_code == 200, reponse.text
     return {"Authorization": f"Bearer {reponse.json()['access_token']}"}
+
+
+@pytest.fixture(scope="session")
+def schema_support(db):
+    """Cree les tables du support (tickets) si besoin : rejouable, ne supprime rien."""
+    db.execute((RACINE / "db" / "support_schema.sql").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def tx(schema_support):
+    """Connexion dont TOUT est annule a la fin du test : aucun ticket de test ne reste en base."""
+    import psycopg
+
+    conn = psycopg.connect(os.environ["DATABASE_URL"])
+    try:
+        yield conn
+    finally:
+        conn.rollback()
+        conn.close()

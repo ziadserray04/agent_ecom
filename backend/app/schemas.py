@@ -74,3 +74,54 @@ class OrderDetail(BaseModel):
     freight_total: float
     order_total: float
     amount_paid: float
+
+
+# --- Etape 5 : chat et tickets ---
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000, examples=["Where is my order?"])
+    conversation_id: str | None = Field(
+        default=None, pattern=ID_OLIST, description="Leave empty to start a new conversation.")
+
+
+class ChatResponse(BaseModel):
+    conversation_id: str
+    reply: str
+    agent: str
+    intent: str | None
+    order_id: str | None
+    ticket_id: int | None
+    escalated: bool
+    source: str
+    llm_available: bool
+
+
+class TicketEvent(BaseModel):
+    author: str
+    event_type: str
+    message: str
+    created_at: datetime
+
+
+class TicketSummary(BaseModel):
+    ticket_id: int
+    order_id: str | None
+    category: str
+    status: str
+    priority: str
+    escalated: bool
+    refund_status: str
+    refund_amount: float | None
+    created_at: datetime
+    updated_at: datetime
+    last_message: str | None = None
+
+
+class TicketListResponse(BaseModel):
+    customer_unique_id: str
+    tickets: list[TicketSummary]
+
+
+class TicketDetail(TicketSummary):
+    description: str
+    escalation_reason: str | None
+    events: list[TicketEvent]

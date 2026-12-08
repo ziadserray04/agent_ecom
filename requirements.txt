@@ -13,3 +13,7 @@ PyJWT>=2.8,<3
 # --- Etape 4 : tests ---
 pytest>=8
 httpx>=0.27
+
+# --- Etape 5 : agents (LLM local avec Ollama) ---
+langgraph>=1.0,<2
+langchain-ollama>=0.3.4,<2
