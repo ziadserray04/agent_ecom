@@ -3,22 +3,43 @@
 // Console conseiller : liste des tickets (transferts en attente en premier), detail avec la commande
 // et l'historique, reponse au client, changement de statut, decision sur un remboursement SIMULE.
 import { useCallback, useEffect, useRef, useState } from "react";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import DeliveryTrack from "../../components/DeliveryTrack";
+import { ArrowIcon, LogoutIcon, SendIcon } from "../../components/Icons";
+import { ToastStack, useToasts } from "../../components/Toasts";
 import { api, session } from "../../lib/api";
 import {
-  AUTHOR, CATEGORY, ORDER_STATUS, REFUND, TICKET_STATUS, customerRef, humanize, label, money, niceDate,
-  niceDateTime, orderRef, orderStep, shortDate,
+  AUTHOR, CATEGORY, ORDER_STATUS, REFUND, TICKET_STATUS, customerRef, humanize, label, lastLine, money, niceDate,
+  niceDateTime, orderRef, orderStep, relativeTime, shortDate,
 } from "../../lib/labels";
 
+// "refunds" n'est pas un statut : ce sont les tickets avec une demande de remboursement a decider.
 const TABS = [
   ["", "All"],
   ["waiting_advisor", "Waiting"],
+  ["refunds", "Refunds"],
+  ["open", "New"],
   ["in_progress", "In progress"],
-  ["open", "Open"],
   ["resolved", "Resolved"],
   ["closed", "Closed"],
 ];
 const STATUS_OPTIONS = ["open", "waiting_advisor", "in_progress", "resolved", "closed"];
+
+function matchesTab(ticket, tab) {
+  if (!tab) return true;
+  if (tab === "refunds") return ticket.refund_status === "requested";
+  return ticket.status === tab;
+}
+
+// Nombre de tickets par onglet.
+function countTickets(tickets) {
+  const counts = { "": tickets.length, refunds: 0 };
+  tickets.forEach((t) => {
+    counts[t.status] = (counts[t.status] || 0) + 1;
+    if (t.refund_status === "requested") counts.refunds += 1;
+  });
+  return counts;
+}
 const OPEN_STATUSES = ["open", "waiting_advisor", "in_progress"];
 const PAYMENT = { credit_card: "Credit card", debit_card: "Debit card", boleto: "Boleto", voucher: "Voucher" };
 
@@ -29,9 +50,129 @@ function friendlyError(err) {
   return "The action failed. Try again.";
 }
 
+const INTENT = {
+  order_tracking: "Order tracking", complaint: "Complaint", ticket_status: "Ticket status",
+  human_handoff: "Talk to a person", other: "Other request",
+};
+const WRITER = { trained: "Our trained model", llm: "Qwen (pre-trained)", template: "Template" };
+
+function percent(value) {
+  return value === null || value === undefined ? "-" : `${Math.round(value * 100)}%`;
+}
+
+// Aide IA : ce que notre modele entraine comprend du ticket, et un brouillon que le conseiller relit.
+function AssistBlock({ suggestion, onUse }) {
+  if (!suggestion) return null;
+  const s = suggestion;
+  let understood = "Not sure";
+  if (s.intent) {
+    understood = INTENT[s.intent] || s.intent;
+    if (s.category && s.category !== "none") understood += `, ${(CATEGORY[s.category] || s.category).toLowerCase()}`;
+  }
+  const by = s.understood_by === "model" ? `our trained model, ${percent(s.confidence)} sure`
+    : s.understood_by === "rules" ? "clear keywords (rules)" : "our model is not sure";
+  return (
+    <section className="block assist" style={{ "--i": 3 }} aria-label="AI assistant">
+      <div className="spread">
+        <h3>AI assistant</h3>
+        <span className="pill info">{s.written_by === "trained" ? "Our trained model" : "Template"}</span>
+      </div>
+      {s.customer_message && <p className="assist-quote">&ldquo;{humanize(s.customer_message)}&rdquo;</p>}
+      <p className="small-text">Understood: <b>{understood}</b> ({by}).</p>
+      <div className="assist-draft">{s.draft}</div>
+      <div className="actions">
+        <span className="small-text">
+          {s.checked ? "Only facts from the database." : "Check the facts before sending."} Edit it before sending.
+        </span>
+        <button type="button" className="ghost" onClick={() => onUse(s.draft)}>Use this draft</button>
+      </div>
+    </section>
+  );
+}
+
+function BarList({ rows }) {
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <div className="mp-bars" role="list">
+      {rows.map((r) => (
+        <div key={r.label} className="mp-bar-row" role="listitem" title={`${r.label}: ${r.text || r.value}`}>
+          <span className="mp-bar-label">{r.label}</span>
+          <span className="mp-track"><span className="mp-fill" style={{ width: `${(r.value / max) * 100}%` }} /></span>
+          <span className="mp-bar-value num">{r.text || r.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Vue d'ensemble de la console (quand aucun ticket n'est ouvert).
+function Overview({ stats, error }) {
+  if (error) return <div className="case-inner"><div className="alert" role="alert">{error}</div></div>;
+  if (!stats) {
+    return <div className="case-inner"><div className="stack"><span className="skeleton" style={{ height: 28, width: "40%" }} /><span className="skeleton" /></div></div>;
+  }
+  const categories = Object.entries(stats.by_category).map(([key, n]) => ({ label: CATEGORY[key] || key, value: n }));
+  const order = ["trained", "llm", "template"];
+  const feedback = [...(stats.feedback || [])].sort((a, b) => order.indexOf(a.source) - order.indexOf(b.source));
+  return (
+    <div className="case-inner overview">
+      <div>
+        <h2>Overview</h2>
+        <p className="sub">All tickets in the database. Select a ticket on the left to open it.</p>
+      </div>
+      <div className="kpis">
+        <div className="kpi"><span className="kpi-value num">{stats.open}</span><span className="small-text">Open tickets</span></div>
+        <div className="kpi"><span className="kpi-value num">{stats.waiting}</span><span className="small-text">Waiting for an advisor</span></div>
+        <div className="kpi">
+          <span className="kpi-value num">{stats.refunds_pending}</span>
+          <span className="small-text">Refunds to review{stats.refunds_pending ? `, ${money(stats.pending_amount)}` : ""}</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-value num">{stats.first_reply_minutes === null ? "-" : `${stats.first_reply_minutes} min`}</span>
+          <span className="small-text">Average first advisor reply</span>
+        </div>
+      </div>
+      <div className="overview-grid">
+        <section className="block" aria-labelledby="ov-categories">
+          <h3 id="ov-categories">Tickets by category</h3>
+          {categories.length ? <BarList rows={categories} /> : <p className="small-text">No tickets yet.</p>}
+          <p className="small-text">
+            {stats.total} ticket{stats.total === 1 ? "" : "s"}: {stats.escalated} transferred to an advisor
+            ({percent(stats.total ? stats.escalated / stats.total : null)}), {stats.done} resolved or closed.
+          </p>
+        </section>
+        <section className="block" aria-labelledby="ov-refunds">
+          <h3 id="ov-refunds">Simulated refunds</h3>
+          <dl className="facts">
+            <div><dt>Approved</dt><dd className="num">{stats.refunds_approved} ({money(stats.approved_amount)})</dd></div>
+            <div><dt>Declined</dt><dd className="num">{stats.refunds_rejected}</dd></div>
+            <div><dt>To review</dt><dd className="num">{stats.refunds_pending}</dd></div>
+          </dl>
+          <p className="small-text">No real payment is made. Every decision is taken by an advisor.</p>
+        </section>
+        <section className="block" aria-labelledby="ov-feedback">
+          <h3 id="ov-feedback">Customer feedback on bot replies</h3>
+          {stats.feedback === null && <p className="small-text">Feedback is not set up yet: run python scripts\init_support_db.py.</p>}
+          {stats.feedback && feedback.length === 0 && <p className="small-text">No feedback yet. Customers can rate each reply in the chat.</p>}
+          {feedback.length > 0 && (
+            <BarList rows={feedback.map((f) => ({ label: WRITER[f.source] || f.source, value: f.rate || 0, text: percent(f.rate) }))} />
+          )}
+          {feedback.length > 0 && (
+            <p className="small-text">
+              Share of replies rated helpful, by who wrote the reply
+              ({feedback.map((f) => `${WRITER[f.source] || f.source}: ${f.up} of ${f.total}`).join(", ")}).
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
 function AdvisorSignIn({ onSignedIn }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [shakeKey, setShakeKey] = useState(0);
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
@@ -45,6 +186,7 @@ function AdvisorSignIn({ onSignedIn }) {
       if (err.status === 401) setError("This access code is not valid.");
       else if (err.status === 503) setError("Advisor access is not set up on the server yet.");
       else setError(friendlyError(err));
+      setShakeKey((k) => k + 1);
       setBusy(false);
     }
   }
@@ -57,14 +199,16 @@ function AdvisorSignIn({ onSignedIn }) {
           <h2>Advisor console</h2>
           <p className="intro">Enter the access code of the support team.</p>
         </div>
-        <form onSubmit={submit}>
+        <form key={shakeKey} className={shakeKey ? "shake" : ""} onSubmit={submit}>
           {error && <div className="alert" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="access-code">Access code</label>
             <input id="access-code" type="password" value={code} onChange={(e) => setCode(e.target.value)}
               autoComplete="off" autoFocus />
           </div>
-          <button type="submit" disabled={busy || !code}>{busy ? "Checking..." : "Open the console"}</button>
+          <button type="submit" disabled={busy || !code}>
+            {busy ? <><span className="spinner" /> Checking...</> : <>Open the console <ArrowIcon className="btn-icon" /></>}
+          </button>
         </form>
         <div className="auth-alt spread">
           <span>Not on the support team?</span>
@@ -83,7 +227,7 @@ function OrderBlock({ order }) {
   if (order.is_late) delay = `${order.days_late} day${order.days_late > 1 ? "s" : ""} late`;
   else if (order.is_late === false) delay = "On time";
   return (
-    <section className="block" aria-label="Order">
+    <section className="block" style={{ "--i": 1 }} aria-label="Order">
       <div className="spread">
         <h3 className="num">Order {orderRef(order.order_id)}</h3>
         <span className={`pill ${tone}`}>{statusText}</span>
@@ -91,6 +235,8 @@ function OrderBlock({ order }) {
       {step !== null && (
         <DeliveryTrack
           step={step}
+          animate
+          delay={0.3}
           dates={[order.purchased_at, order.approved_at, order.handed_to_carrier_at, order.delivered_at].map(shortDate)}
         />
       )}
@@ -98,7 +244,7 @@ function OrderBlock({ order }) {
         <div><dt>Expected delivery</dt><dd>{niceDate(order.estimated_delivery)}</dd></div>
         <div><dt>Delivered</dt><dd>{order.delivered_at ? niceDate(order.delivered_at) : "Not yet"}</dd></div>
         <div><dt>Delay</dt><dd className={order.is_late ? "late" : ""}>{delay}</dd></div>
-        <div><dt>Items</dt><dd>{order.items.length} - {money(order.items_total)}</dd></div>
+        <div><dt>Items</dt><dd>{order.items.length} item{order.items.length > 1 ? "s" : ""}, {money(order.items_total)}</dd></div>
         <div><dt>Shipping</dt><dd>{money(order.freight_total)}</dd></div>
         <div><dt>Paid</dt><dd>{money(order.amount_paid)}</dd></div>
         <div><dt>Payment</dt><dd>{payments}</dd></div>
@@ -110,7 +256,8 @@ function OrderBlock({ order }) {
 function Console({ token, onSignOut }) {
   const [filter, setFilter] = useState("");
   const [transferredOnly, setTransferredOnly] = useState(false);
-  const [list, setList] = useState(null);
+  const [all, setAll] = useState(null); // tous les tickets : filtres et compteurs sont calcules ici
+  const [fresh, setFresh] = useState(() => new Set());
   const [listError, setListError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [ticket, setTicket] = useState(null);
@@ -118,10 +265,15 @@ function Console({ token, onSignOut }) {
   const [statusChoice, setStatusChoice] = useState("");
   const [refundConfirm, setRefundConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const [stats, setStats] = useState(null);
+  const [statsError, setStatsError] = useState("");
+  const [suggestion, setSuggestion] = useState(null);
   const selectedRef = useRef(null);
   const caseRef = useRef(null);
+  const known = useRef(null); // ticket_id -> { updated_at, status, refund_status } deja vus
+  const { toasts, push, dismiss } = useToasts();
 
   const call = useCallback(
     async (path, options = {}) => {
@@ -135,31 +287,72 @@ function Console({ token, onSignOut }) {
     [token, onSignOut],
   );
 
+  // Repere les tickets nouveaux ou mis a jour depuis le dernier chargement (sans rien changer a l'API).
+  // Alerte quand un ticket attend un conseiller ou quand une demande de remboursement arrive.
+  const noteChanges = useCallback(
+    (tickets) => {
+      const before = known.current;
+      if (before) {
+        const changed = tickets.filter((t) => !before.has(t.ticket_id) || before.get(t.ticket_id).updated_at !== t.updated_at);
+        if (changed.length) {
+          setFresh(new Set(changed.map((t) => t.ticket_id)));
+          setTimeout(() => setFresh(new Set()), 2600);
+        }
+        changed.forEach((t) => {
+          const old = before.get(t.ticket_id) || {};
+          if (t.status === "waiting_advisor" && old.status !== "waiting_advisor") {
+            push(`Ticket #${t.ticket_id} is waiting for an advisor.`, "warning");
+          }
+          if (t.refund_status === "requested" && old.refund_status !== "requested") {
+            push(`New refund request on ticket #${t.ticket_id}.`, "warning");
+          }
+        });
+      }
+      known.current = new Map(tickets.map((t) => [t.ticket_id, t]));
+    },
+    [push],
+  );
+
+  // Toujours la liste complete : les onglets et le filtre sont appliques dans le navigateur,
+  // donc les compteurs et les alertes restent justes quel que soit l'onglet ouvert.
   const loadList = useCallback(async () => {
-    const query = new URLSearchParams();
-    if (filter) query.set("status", filter);
-    if (transferredOnly) query.set("escalated", "true");
-    const suffix = query.toString() ? `?${query}` : "";
     try {
-      const data = await call(`/advisor/tickets${suffix}`);
-      setList(data.tickets);
+      const data = await call("/advisor/tickets");
+      setAll(data.tickets);
       setListError("");
+      noteChanges(data.tickets);
     } catch (err) {
       setListError(friendlyError(err));
     }
-  }, [call, filter, transferredOnly]);
+  }, [call, noteChanges]);
+
+  const loadStats = useCallback(async () => {
+    try {
+      setStats(await call("/advisor/stats"));
+      setStatsError("");
+    } catch (err) {
+      setStatsError(friendlyError(err));
+    }
+  }, [call]);
 
   useEffect(() => {
-    setList(null);
     loadList();
   }, [loadList]);
+
+  // La vue d'ensemble se met a jour quand on revient a la liste.
+  useEffect(() => {
+    if (!selectedId) loadStats();
+  }, [selectedId, loadStats]);
 
   // Toutes les 5 s : nouveaux tickets et nouveaux messages du client.
   useEffect(() => {
     const timer = setInterval(async () => {
       loadList();
       const id = selectedRef.current;
-      if (!id) return;
+      if (!id) {
+        loadStats();
+        return;
+      }
       try {
         const data = await call(`/advisor/tickets/${id}`);
         if (selectedRef.current === data.ticket_id) setTicket(data);
@@ -168,24 +361,41 @@ function Console({ token, onSignOut }) {
       }
     }, 5000);
     return () => clearInterval(timer);
-  }, [loadList, call]);
+  }, [loadList, loadStats, call]);
+
+  // Les "2 min ago" se mettent a jour toutes les 30 s.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function select(id) {
     selectedRef.current = id;
     setSelectedId(id);
     setTicket(null);
     setReply("");
-    setNotice("");
     setError("");
     setRefundConfirm(null);
+    setSuggestion(null);
     if (caseRef.current) caseRef.current.scrollTop = 0;
     try {
       const data = await call(`/advisor/tickets/${id}`);
       if (selectedRef.current !== id) return;
       setTicket(data);
       setStatusChoice(data.status);
+      if (OPEN_STATUSES.includes(data.status)) loadSuggestion(id);
     } catch (err) {
       setError(friendlyError(err));
+    }
+  }
+
+  // Aide IA : chargee a part, la console reste utilisable si elle echoue.
+  async function loadSuggestion(id) {
+    try {
+      const data = await call(`/advisor/tickets/${id}/suggestion`);
+      if (selectedRef.current === id) setSuggestion(data);
+    } catch {
+      /* pas d'aide IA pour ce ticket */
     }
   }
 
@@ -197,17 +407,15 @@ function Console({ token, onSignOut }) {
 
   async function act(path, body, success) {
     setBusy(true);
-    setNotice("");
-    setError("");
     try {
       const data = await call(`/advisor/tickets/${ticket.ticket_id}/${path}`, { method: "POST", body });
       setTicket(data);
       setStatusChoice(data.status);
-      setNotice(success(data));
+      push(success(data), "success");
       loadList();
       return true;
     } catch (err) {
-      setError(friendlyError(err));
+      push(friendlyError(err), "error");
       return false;
     } finally {
       setBusy(false);
@@ -231,6 +439,11 @@ function Console({ token, onSignOut }) {
 
   const t = ticket;
   const [statusText, tone] = t ? label(TICKET_STATUS, t.status) : ["", ""];
+  const counts = all ? countTickets(all) : null;
+  const waiting = counts ? counts.waiting_advisor || 0 : null;
+  const list = all
+    ? all.filter((item) => matchesTab(item, filter) && (!transferredOnly || item.escalated))
+    : null;
 
   return (
     <>
@@ -238,7 +451,11 @@ function Console({ token, onSignOut }) {
         <div className="brand">
           <span className="logo">SC</span> Support Center <span className="where">Advisor console</span>
         </div>
-        <button className="ghost small" onClick={onSignOut}>Sign out</button>
+        <div className="row">
+          <a className="link-button" href="/model">Our model</a>
+          {waiting > 0 && <span key={waiting} className="pill wait" style={{ animation: "pop 0.35s var(--ease-spring)" }}>{waiting} waiting</span>}
+          <button className="ghost small" onClick={onSignOut} aria-label="Sign out"><LogoutIcon className="btn-icon" /> <span className="label-text">Sign out</span></button>
+        </div>
       </header>
 
       <div className={`console${selectedId ? " has-case" : ""}`}>
@@ -248,6 +465,7 @@ function Console({ token, onSignOut }) {
               {TABS.map(([value, name]) => (
                 <button key={name} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
                   {name}
+                  {counts && counts[value] ? <span className="tab-count">{counts[value]}</span> : null}
                 </button>
               ))}
             </div>
@@ -271,23 +489,28 @@ function Console({ token, onSignOut }) {
             {list && list.length === 0 && (
               <div className="empty"><b>No tickets here</b>Choose another filter to see more tickets.</div>
             )}
-            {list && list.map((item) => {
+            {list && list.map((item, i) => {
               const [itemStatus, itemTone] = label(TICKET_STATUS, item.status);
               const active = item.ticket_id === selectedId;
-              const waiting = item.status === "waiting_advisor";
+              const isWaiting = item.status === "waiting_advisor";
+              const isFresh = fresh.has(item.ticket_id);
               return (
                 <button
                   key={item.ticket_id}
                   type="button"
-                  className={`ticket${active ? " active" : ""}${waiting ? " waiting" : ""}`}
+                  className={`ticket${active ? " active" : ""}${isWaiting ? " waiting" : ""}${isFresh ? " fresh" : ""}`}
+                  style={{ "--i": Math.min(i, 12) }}
                   aria-current={active ? "true" : undefined}
                   onClick={() => select(item.ticket_id)}
                 >
                   <span className="line1">
-                    <span className="num">#{item.ticket_id} {CATEGORY[item.category] || "Support ticket"}</span>
-                    <time>{niceDateTime(item.updated_at)}</time>
+                    <span className="num">
+                      {isFresh && <span className="new-dot" aria-label="Updated" />}
+                      #{item.ticket_id} {CATEGORY[item.category] || "Support ticket"}
+                    </span>
+                    <time title={niceDateTime(item.updated_at)}>{relativeTime(item.updated_at, now)}</time>
                   </span>
-                  <span className="line2">{humanize(item.last_message) || "No message yet"}</span>
+                  <span className="line2">{humanize(lastLine(item.last_message)) || "No message yet"}</span>
                   <span className="line3">
                     <span className={`pill ${itemTone}`}>{itemStatus}</span>
                     {item.priority === "high" && <span className="pill high">High priority</span>}
@@ -300,14 +523,10 @@ function Console({ token, onSignOut }) {
         </aside>
 
         <main className="case" ref={caseRef}>
-          {!selectedId && (
-            <div className="empty" style={{ marginTop: 64 }}>
-              <b>Select a ticket</b>Tickets waiting for an advisor are at the top of the list.
-            </div>
-          )}
+          {!selectedId && <Overview stats={stats} error={statsError} />}
 
           {selectedId && (
-            <div className="case-inner">
+            <div className="case-inner" key={selectedId}>
               <button className="ghost small back" onClick={closeCase}>Back to tickets</button>
 
               {!t && !error && (
@@ -321,7 +540,7 @@ function Console({ token, onSignOut }) {
                     <div>
                       <h2 className="num">Ticket #{t.ticket_id}: {CATEGORY[t.category] || "Support ticket"}</h2>
                       <p className="sub">
-                        {customerRef(t.customer_unique_id)} - opened {niceDateTime(t.created_at)}
+                        {customerRef(t.customer_unique_id)} - opened {relativeTime(t.created_at, now)}
                         {t.escalation_reason ? ` - transferred: ${humanize(t.escalation_reason)}` : ""}
                       </p>
                     </div>
@@ -329,15 +548,12 @@ function Console({ token, onSignOut }) {
                       {t.priority === "high" && <span className="pill high">High priority</span>}
                       {t.refund_status === "approved_simulated" && <span className="pill ok">{REFUND.approved_simulated}</span>}
                       {t.refund_status === "rejected" && <span className="pill bad">{REFUND.rejected}</span>}
-                      <span className={`pill ${tone}`}>{statusText}</span>
+                      <span key={t.status} className={`pill ${tone}`} style={{ animation: "pop 0.35s var(--ease-spring)" }}>{statusText}</span>
                     </div>
                   </div>
 
-                  {notice && <div className="alert success" role="status">{notice}</div>}
-                  {error && <div className="alert" role="alert">{error}</div>}
-
                   {t.refund_status === "requested" && (
-                    <section className="block refund" aria-label="Refund request">
+                    <section className="block refund" style={{ "--i": 0 }} aria-label="Refund request">
                       <div className="spread">
                         <h3>Refund request</h3>
                         <span className="pill wait">Simulation</span>
@@ -346,41 +562,23 @@ function Console({ token, onSignOut }) {
                         The customer asks for a refund of <b className="num">{money(t.refund_amount)}</b>.
                         No real payment is made: your decision is recorded on the ticket.
                       </p>
-                      {refundConfirm ? (
-                        <div className="row">
-                          <span>
-                            {refundConfirm === "approve"
-                              ? `Approve the refund of ${money(t.refund_amount)}?`
-                              : "Decline this refund?"}
-                          </span>
-                          <button
-                            className={refundConfirm === "approve" ? "" : "danger"}
-                            disabled={busy}
-                            onClick={() => decideRefund(refundConfirm === "approve")}
-                          >
-                            {refundConfirm === "approve" ? "Yes, approve" : "Yes, decline"}
-                          </button>
-                          <button className="ghost" disabled={busy} onClick={() => setRefundConfirm(null)}>Cancel</button>
-                        </div>
-                      ) : (
-                        <div className="row">
-                          <button onClick={() => setRefundConfirm("approve")}>Approve refund</button>
-                          <button className="danger" onClick={() => setRefundConfirm("reject")}>Decline refund</button>
-                        </div>
-                      )}
+                      <div className="row">
+                        <button onClick={() => setRefundConfirm("approve")} disabled={busy}>Approve refund</button>
+                        <button className="danger" onClick={() => setRefundConfirm("reject")} disabled={busy}>Decline refund</button>
+                      </div>
                     </section>
                   )}
 
                   {t.order && <OrderBlock order={t.order} />}
 
-                  <section className="block" aria-label="History">
+                  <section className="block" style={{ "--i": 2 }} aria-label="History">
                     <h3>History</h3>
                     <ol className="timeline">
                       {t.events.map((e, i) => (
                         <li key={i} className={`event ${e.author} ${e.event_type}`}>
                           <div className="who">
                             {AUTHOR[e.author] || "System"}
-                            <time>{niceDateTime(e.created_at)}</time>
+                            <time title={niceDateTime(e.created_at)}>{relativeTime(e.created_at, now)}</time>
                           </div>
                           <div className="what">
                             {e.event_type === "conversation" && (
@@ -393,7 +591,11 @@ function Console({ token, onSignOut }) {
                     </ol>
                   </section>
 
-                  <section className="block reply" aria-label="Respond">
+                  {OPEN_STATUSES.includes(t.status) && (
+                    <AssistBlock suggestion={suggestion} onUse={(draft) => setReply(draft)} />
+                  )}
+
+                  <section className="block reply" style={{ "--i": 4 }} aria-label="Respond">
                     <h3>Respond</h3>
                     {OPEN_STATUSES.includes(t.status) ? (
                       <form className="stack" onSubmit={sendReply}>
@@ -406,7 +608,9 @@ function Console({ token, onSignOut }) {
                         />
                         <div className="actions">
                           <span className="small-text">The customer sees your reply in the chat.</span>
-                          <button type="submit" disabled={busy || !reply.trim()}>Send reply</button>
+                          <button type="submit" disabled={busy || !reply.trim()}>
+                            {busy ? <span className="spinner" /> : <SendIcon className="btn-icon" />} Send reply
+                          </button>
                         </div>
                       </form>
                     ) : (
@@ -433,6 +637,23 @@ function Console({ token, onSignOut }) {
           )}
         </main>
       </div>
+
+      {t && refundConfirm && (
+        <ConfirmDialog
+          title={refundConfirm === "approve" ? "Approve this refund?" : "Decline this refund?"}
+          confirmLabel={refundConfirm === "approve" ? "Yes, approve" : "Yes, decline"}
+          tone={refundConfirm === "approve" ? "primary" : "danger"}
+          busy={busy}
+          onConfirm={() => decideRefund(refundConfirm === "approve")}
+          onCancel={() => setRefundConfirm(null)}
+        >
+          {refundConfirm === "approve"
+            ? <>The customer will see in the chat and in My account that a refund of <b>{money(t.refund_amount)}</b> is approved. This is a simulation: no real payment is made.</>
+            : <>The customer will see in the chat and in My account that the refund is declined. You can still reply to explain why.</>}
+        </ConfirmDialog>
+      )}
+
+      <ToastStack toasts={toasts} onDismiss={dismiss} />
     </>
   );
 }

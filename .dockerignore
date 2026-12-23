@@ -1,0 +1,17 @@
+# Fichiers exclus de l'image Docker de l'API : secrets et dossiers inutiles.
+.env
+.env.*
+.git
+.github
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data
+frontend
+tests
+pgdata
+*.log
+models/annotations
+models/paires

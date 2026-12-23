@@ -7,6 +7,7 @@ Lancement (depuis la racine du depot, .venv active) :
 Documentation interactive : http://127.0.0.1:8000/docs
 """
 import secrets
+import time
 import uuid
 from functools import lru_cache
 from typing import Annotated
@@ -16,9 +17,12 @@ from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, statu
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import orders, tickets
+from app import assist, orders, tickets
+from app.agents import classifier, writer
+from app.agents.explain import expliquer
 from app.agents.graph import run_turn
 from app.agents.llm import LLM, OllamaLLM
+from app.agents.trained import TrainedModel
 from app.config import frontend_origins, get_settings
 from app.db import get_conn
 from app.schemas import (
@@ -26,13 +30,22 @@ from app.schemas import (
     TICKET_STATUSES,
     AdvisorLoginRequest,
     AdvisorReplyRequest,
+    AdvisorStats,
+    AdvisorSuggestion,
     AdvisorTicketDetail,
     AdvisorTicketListResponse,
     AdvisorTokenResponse,
     ChatRequest,
     ChatResponse,
+    CompareRequest,
+    CompareResponse,
     DemoLoginRequest,
+    FeedbackRequest,
+    FeedbackSummaryResponse,
     HealthResponse,
+    ModelInfoResponse,
+    ModelPredictRequest,
+    ModelPredictResponse,
     OrderDetail,
     OrderListResponse,
     RefundDecisionRequest,
@@ -59,8 +72,16 @@ app.add_middleware(
 
 
 @lru_cache
+def moteur(nom: str) -> LLM:
+    """Pour la comparaison : "trained" = notre modele seul (sans LLM) ; "qwen" = Qwen seul."""
+    if nom == "trained":
+        return TrainedModel()
+    return OllamaLLM(use_model=False)
+
+
+@lru_cache
 def get_llm() -> LLM:
-    """Le LLM local (Ollama), cree une seule fois. Remplace par un faux LLM dans les tests."""
+    """Le chat : notre modele et Qwen ensemble (regles -> notre modele -> Qwen). Remplace dans les tests."""
     return OllamaLLM()
 
 
@@ -87,6 +108,27 @@ def accueil() -> dict:
 def health(conn: Conn) -> dict:
     conn.execute("SELECT 1")
     return {"status": "ok", "database": "ok"}
+
+
+# ----------------------------------------------------------------------------- notre modele
+# Page "Our model" : aucune donnee client, aucun appel au LLM (reponse immediate).
+@app.get("/model/info", response_model=ModelInfoResponse, tags=["model"])
+def model_info() -> dict:
+    """Notre modele entraine : partie 1 (intentions), partie 2 (redacteur) et la comparaison avec Qwen."""
+    return {**classifier.fiche(), "writer": writer.fiche(), "comparison": assist.comparaison()}
+
+
+@app.get("/model/feedback", response_model=FeedbackSummaryResponse, tags=["model"])
+def model_feedback(conn: Conn) -> dict:
+    """Avis des clients (pouce en haut / en bas) selon qui a ecrit la reponse. Chiffres globaux seulement."""
+    sources = assist.resume_avis(conn)
+    return {"available": sources is not None, "sources": sources or []}
+
+
+@app.post("/model/predict", response_model=ModelPredictResponse, tags=["model"])
+def model_predict(body: ModelPredictRequest) -> dict:
+    """Probabilites de chaque intention pour un message, et qui repondrait : regles, modele ou LLM."""
+    return expliquer(body.message)
 
 
 # ----------------------------------------------------------------------------- client
@@ -121,6 +163,33 @@ def chat(body: ChatRequest, customer: CurrentCustomer, conn: Conn, llm: Llm) -> 
     conversation_id = body.conversation_id or uuid.uuid4().hex
     resultat = run_turn(conn, llm, customer, conversation_id, body.message)
     return {"conversation_id": conversation_id, **resultat}
+
+
+@app.post("/chat/compare", response_model=CompareResponse, tags=["chat"])
+def chat_compare(body: CompareRequest, customer: CurrentCustomer, conn: Conn) -> dict:
+    """Pose la meme question a notre modele et a Qwen (mode demo). Rien n'est garde : chaque essai
+    se fait dans une transaction annulee et une conversation a part."""
+    message = body.message
+    if body.order_id and body.order_id not in message.lower():
+        message = f"{message} (order {body.order_id})"  # le graphe verifie que c'est bien SA commande
+    resultats = {}
+    for nom in ("trained", "qwen"):
+        debut = time.perf_counter()
+        with conn.transaction(force_rollback=True):
+            r = run_turn(conn, moteur(nom), customer, f"compare-{nom}-{uuid.uuid4().hex}", message)
+        resultats[nom] = {**r, "seconds": round(time.perf_counter() - debut, 2)}
+    return resultats
+
+
+@app.post("/chat/feedback", tags=["chat"])
+def chat_feedback(body: FeedbackRequest, customer: CurrentCustomer, conn: Conn) -> dict:
+    """Le client note une reponse du robot (utile / pas utile)."""
+    try:
+        assist.enregistrer_avis(conn, customer, body.model_dump())
+    except psycopg.errors.UndefinedTable:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "Feedback is not set up: run scripts/init_support_db.py") from None
+    return {"ok": True}
 
 
 @app.get("/me/tickets", response_model=TicketListResponse, tags=["tickets"])
@@ -178,6 +247,22 @@ def advisor_tickets(
 @app.get("/advisor/tickets/{ticket_id}", response_model=AdvisorTicketDetail, tags=["advisor"])
 def advisor_ticket(ticket_id: TicketId, advisor: CurrentAdvisor, conn: Conn) -> dict:
     return _avec_commande(conn, _ticket_ou_404(conn, ticket_id))
+
+
+@app.get("/advisor/tickets/{ticket_id}/suggestion", response_model=AdvisorSuggestion, tags=["advisor"])
+def advisor_suggestion(ticket_id: TicketId, advisor: CurrentAdvisor, conn: Conn) -> dict:
+    """Aide IA : ce que notre modele entraine comprend du ticket, et un brouillon de reponse a relire."""
+    ticket = _ticket_ou_404(conn, ticket_id)
+    commande = None
+    if ticket.get("order_id"):
+        commande = orders.get_order_for_customer(conn, ticket["customer_unique_id"], ticket["order_id"])
+    return assist.suggestion(ticket, commande)
+
+
+@app.get("/advisor/stats", response_model=AdvisorStats, tags=["advisor"])
+def advisor_stats(advisor: CurrentAdvisor, conn: Conn) -> dict:
+    """Chiffres de la console : tickets, transferts, remboursements simules, delai de reponse, avis."""
+    return assist.statistiques(conn)
 
 
 @app.post("/advisor/tickets/{ticket_id}/reply", response_model=AdvisorTicketDetail, tags=["advisor"])

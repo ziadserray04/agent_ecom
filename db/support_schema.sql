@@ -35,3 +35,19 @@ CREATE TABLE IF NOT EXISTS ticket_events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_ticket_events_ticket ON ticket_events (ticket_id);
+
+-- Etape 7 : avis des clients sur les reponses du robot (pouce en haut / en bas).
+-- source = qui a ecrit la reponse : trained (notre modele), llm (Qwen) ou template.
+CREATE TABLE IF NOT EXISTS message_feedback (
+    feedback_id        BIGSERIAL PRIMARY KEY,
+    customer_unique_id TEXT NOT NULL,
+    conversation_id    TEXT,
+    source             TEXT NOT NULL CHECK (source IN ('trained', 'llm', 'template')),
+    agent              TEXT,
+    intent             TEXT,
+    helpful            BOOLEAN NOT NULL,
+    question           TEXT,
+    reply              TEXT NOT NULL,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_source ON message_feedback (source);

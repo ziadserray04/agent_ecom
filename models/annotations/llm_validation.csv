@@ -1,0 +1,331 @@
+tweet_id,texte,intent,categorie,source,secondes
+1024207,"can you add a ""do not leave with neighbour's"" option?. Safe place is stated. Idiot drivers.",other,none,llm,7.91
+2469465,"Vendido por amazon, enviaron un correo para advertir de la tardanza",complaint,late_delivery,llm,7.92
+2226584,"Arriving: Thursday, November 9 Your delivery option: One-Day Delivery ^MO",order_tracking,none,llm,7.79
+708513,"Sorry, it was fulfilled by yourselves, sold by a seller but shipped by you",complaint,wrong_item,llm,8.13
+1680090,Plz check __email__ amazon id...Complaint is registered..he gifted me a gift card which is not working... ...U guys don't care for ur customer..I just spent 30 mins explaining same to ur customer rep over chat as well,complaint,other,llm,8.92
+1264504,"Asked for refund and bought directly from in UK, with delivery by 31st next week.",complaint,refund_request,rules,0.0
+2905048,Then receive a cancellation email. I've been in tears over it last night and again today as everyone I speak to say they are unable to help me and I can no longer have my order. I am so upset and frustrated and feel like no one cares and that I'm not an important enough customer.,complaint,not_received,llm,10.3
+1916254,"I have sent messages to both if the sellers, although I'm not sure what they can do as the items have been marked as being delivered",complaint,not_received,llm,9.52
+280451,. My order from your global store was cancelled by you. How long do refunds take.,complaint,refund_request,llm,8.32
+467373,"Is there a way to get in touch with a rep for our local distribution center? My past 3 shipments have been poorly packaged, with 2 of the 3 damaged. Support reps have been able to refund/compensate case by case, but I really just want my stuff to arrive intact.",complaint,refund_request,rules,0.0
+1772321,"I mean, it's pretty simple. You give me a guaranteed delivery date, and AMZL gets it here by that date maybe 50% of the time, at best. So what am I paying for? It's just not worth it anymore. Not worth my frustration.",complaint,late_delivery,llm,9.58
+832675,and delivery agent is just putting my order in payment not received and not a single time he came to my home for delivery and no calls 2/2,complaint,not_received,rules,0.0
+1058034,when you get your order and 2 of the mugs are damaged... please help. I have emailed customer service,complaint,damaged_product,rules,0.0
+280007,Ordered glassware on - opening the package is like opening Russian nesting dolls (5 layers - no kidding) 💯,complaint,other,llm,8.18
+1786053,"Hi! When you search under women:shoes:pumps and use the filters for heel height and style, they aren’t giving back filtered results. Ex: selecting a ‘4” &amp; up’ heel filter does not exclude heels less than 4”. I got everything from 2” up to 4”.",other,none,llm,9.04
+1155094,Someone has made 2 attempts to open a visa signature card in name. This is attempted identity theft. Who do I contact?,human_handoff,none,rules,0.0
+2115560,"I’ve ordered and paid for two day shipping, now you’re telling me the item is arriving Wed Nov 15th. Why?",complaint,late_delivery,llm,8.28
+2543945,"So now confirms delivery with pictures. I kinda like that. Amazon always has the best customer service, this is just an added perk!",other,none,llm,8.32
+2734342,"wondering if you can help? I ordered two items, qualified for free postage but was charged postage on each item &amp; they arrived in the same package #Confused",complaint,wrong_item,llm,8.52
+852803,I would like a full refund. Amazon really slapped my head.,complaint,refund_request,rules,0.0
+1071108,i have a complaint to file.!! Kindly respond.!,complaint,other,llm,7.75
+1916258,I did yes. I've been advised to wait until tomorrow to see if the missing items turn up,complaint,not_received,rules,0.0
+1435685,The “specialists” are not resolving the issue. They only ask for the same info I do not have because my name is not Francisco Reyes.,human_handoff,none,llm,8.44
+2682190,"It's almost funny when your delivery photo shows a blue/green door someplace, when your front door is BLACK!",other,none,llm,7.86
+1654158,"Thanks , I was more worried that the ingredients wouldn’t match what was in the tub so potential allergy issues etc",other,none,llm,7.85
+1891415,order no. 403-7335079-0044342 and 403-0612333-0482744 says delivered but I've not received it.,complaint,not_received,rules,0.0
+1148734,"Furious, escalated by customer services as I wanted a proper investigation in Uk as its Amazon Logistics delivery. Received non personal",complaint,not_received,llm,8.2
+2945423,"So ever since went to Amazon Logistics their shipping has gone to shit. I am trying to have a portable hard drive (that I needed last week) shipped to a business, and they CANNOT deliver it before 5PM. 3 agents have not been able to get it delivered before 5.",complaint,late_delivery,llm,9.3
+1230408,my sister told me i selected the wrong address when usin her acct 2 order bulbs for my riding mower but idk how it went through,complaint,wrong_item,llm,8.45
+173275,....he was very helpful and patient.Thank you Amir from argos in Walthamstow high street.,other,none,llm,7.91
+1008230,just made an order to collect in store. Says I've got 2 days to collect but I have to pick it up tomorrow. That's only 1 day!,complaint,late_delivery,llm,8.64
+1753343,"waiting since past 10 days for a return pickup and subsequent refund. Called twice, no positive response so far. Pls assist.",complaint,refund_request,rules,0.0
+2150982,Yes after it charged the annual payment it gave the option to do monthly. But I can’t afford that right this moment that’s why I initially wanted to do monthly.,other,none,llm,8.29
+2682186,Are you using AMZL Photo on Delivery to track packages delivered to the wrong address. Simple photo comp would give you better numbers.,order_tracking,none,rules,0.0
+795740,Pl see my account for my complaint my no is 9250000789,ticket_status,none,llm,8.2
+802885,It was the chicken and bacon sandwich!,other,none,llm,7.69
+173421,This is the second time I've had problems with them... Intelcom has my products but is refusing to deliver them and won't let me pick it up... What am I going to do? That shipping company needs to do business better,complaint,not_received,llm,9.03
+1609978,"Worst Amazon services,bought""Zoook Rocker Mini M3Speakers""ORDER # 406-4258862-9073149 havnt received my money yet.",complaint,refund_request,llm,8.81
+14668,DSRAY WALMART IS AWESOMENESS VISION CENTER AWESOME PHARMACY AWESOME CAN 49NER WIN TTHERE 1ST GAME THIS SUNDAY🏆🏆🏆🏆🏆,other,none,llm,8.76
+80840,. Cheated by Amazon India.they don't have any refund policy.,complaint,refund_request,rules,0.0
+2930667,"Sick to death of crappy service from consistently late on deliveries, generic cut and pasted answers when you contact them, unhelpful staff who seem to have no clue where my items are or when they will be delivered and rudeness.",complaint,late_delivery,rules,0.0
+2545331,didn't receive cashback of Rs1500 for 5 purchase on amazon.despite providing my bank statement got no reply.order id-405-4850874-0410733 #FakePromotions #BuycottAmazonIndia,complaint,not_received,rules,0.0
+2945421,"It's taken 3 agents over a week working on this issue, and even when the latest attempt (with ""notes to show office hours"" on it) went to ""shipped"" the estimate is still ""before 9 PM"". There doesn't seem to be a fix, and apparently can't do anything.",complaint,other,llm,9.17
+1635693,Veteran Find Cheating U show most items shipping free &amp; Moments v buy &amp; make payment u cheat adding Rs499 or Rs100,complaint,other,llm,8.38
+1347630,No just it will be a few days late.... but will be here by 31st though no reason why. Would have thought preordering and being a Prime member would mean arrive on release date.,complaint,late_delivery,rules,0.0
+163623,"I've messaged Amazon twice, about a seller who sold me faulty goods who is begging me to leave 5 stars and good feedback in return for a refund. I've had nothing from you apart from a charge for Amazon prime that I am actually unsubscribed from. Well done! Great work",complaint,refund_request,rules,0.0
+499164,Here you go - doesn’t matter where I am in WiFi or 4g always the same message!,other,none,llm,7.8
+2683591,"Just got a mail from your executive Deependara who flatly refused any cash back on adding money to while on call he had confirmed that I will be receiving 20% in first load and 10% for subsequent loads. Horrible lies. Also, your website claims about d cash back, still!",complaint,refund_request,llm,9.33
+2339068,"17-19th October, and now it's saying unknown",order_tracking,none,llm,7.91
+806341,I can't login to my account. I've reset the password successfully and I can't login,other,none,llm,8.11
+1435683,"It’s been over a month since suspended my account, thinks my name is Francisco Reyes and refuses to put a live person in touch.",human_handoff,none,llm,8.24
+330903,"I'm having problem with my app! Keeps telling me password wrong, &amp; I change then same again - help please!",other,none,llm,8.03
+628538,I will try and call them but it is too late to replace unfortunately :-(,complaint,late_delivery,rules,0.0
+2487057,They only refunded me for one month when it was taken out of my account for 7 months. I’d like a refund for all 7 months.,complaint,refund_request,rules,0.0
+264416,Thanks! Do you know what I can do about this? I literally got it yesterday,complaint,not_received,llm,7.98
+115820,"Was so let down by Amazon Tix last night @ Depeche Mode concert. Tix never arrived, given wrong info by Amzn Cust Svc Rep, O2 box office wouldn't re-issue tix. Spent 1hr on phone trying to sort, no result. Wept with fury!!! Was loyal customer, but no more!",complaint,not_received,rules,0.0
+2628912,"Come on - as a really frequent purchasing customer, i should not be having these issues with my order. I am super frustrated",complaint,other,llm,8.27
+382904,Pls get it delivered by tomorrow.,complaint,late_delivery,llm,7.96
+2457197,when they guarantee delivery by 8pm tonight and still no package at 10:40pm. Smfh,complaint,late_delivery,llm,8.49
+1413198,what is the point in paying for Prime when packages do not come when they are supposed to with Prime 2-day shipping? #lovehate,complaint,late_delivery,llm,9.21
+484757,I just got a notice of my second carrier delay on one package. With Prime I expected it Thursday. I sent it to work so now I won't get it til Monday. It was only 2 hours away from my work on Wednesday. can't move 2 hours in two days,complaint,late_delivery,rules,0.0
+1148732,E mail full of platitudes and copied text! To reach my neighbours the delivery person has to walk over my mat which is my safe place!,complaint,other,llm,9.75
+635966,"I keep giving you a chance but everytime i buy something from you the package has been opened and isnt sealed, i just dont get that with Amazon or other companies.",complaint,damaged_product,llm,9.38
+1448048,"#1 Now I'm again being told about the non refundable policy. Let me ask you one thing, if such a policy comes into existence, should you not",complaint,refund_request,llm,8.59
+320878,quando sarà disponibile zenfone4max ZC520KL in Italia?,other,none,llm,8.17
+2496082,"I'll be keeping it, but maybe invest in some ""do not bend"" stickers for items sent in bubble mailers?",other,none,llm,8.19
+802913,I preordered mine when do I get it???,order_tracking,none,llm,8.65
+225535,Dear See the pathetic primary packing for a mobile cover you just delivered to me. Seems your vendors don't believe in QC,complaint,damaged_product,llm,9.24
+803070,Hello please I need explanations as to why I haven't got my order expected on the 10th oct 2017.,order_tracking,none,llm,7.52
+1916248,"No they're not, when I check it says they were delivered along with another item. I received the item but not the fitbit cable &amp; straps",complaint,wrong_item,llm,8.01
+1737976,"Oh my God, that's so annoying considering yours was actually dispatched too! What a mess this is.",complaint,late_delivery,llm,9.65
+1245870,you guys always give me a tough time like I can't order anything and stuff like this happens like wtf is this,complaint,other,llm,7.8
+2907842,"Well Amazon just ruined Christmas, why on earth would you think it is a good idea to deliver an item like this? It is nearly Christmas!! Well Christmas morning won't be much of a surprise!",complaint,late_delivery,llm,7.74
+2318822,#TookMeTheWholeYearTo get my order from,complaint,late_delivery,llm,7.52
+2011926,j'ai pas pris amazon premium pour qu'on me livre une semaine après j'aimerais que mon colis arrive un jour merci,complaint,late_delivery,llm,8.36
+2126608,Ordered 3 items for delivery only received 2 looked back at order and 1 of the items had been removed from the order?,complaint,wrong_item,llm,7.84
+790989,"Australia, cannot find on website how to complain to you about your unconscionable behaviour in handling my purchasing issue.",complaint,other,llm,7.64
+1995363,Looking for this Exclusive Funko Pop to . #WinonaRyder HELP!!,order_tracking,none,llm,7.9
+1949902,"I requested an item for return as u sent a wrong item after i paid it frm amzn pay, bt u didn't pick it yet even after 3 days of return request accepted.. Pick up tracking is 69451780856 ...hope u will pick it us soon",complaint,wrong_item,rules,0.0
+713296,"Yes I've reached out every way, filled out every form, and my bank has also verified no refund was issued. Still no refund over month later",complaint,refund_request,rules,0.0
+1677464,I’ll try that thanks,other,none,llm,7.16
+2348793,As I said I got cut off several times and there’s no direct number.,human_handoff,none,llm,7.8
+2310822,my order was supposed to be here with Amazon Prime by 9 p.m. on Nov 11th. Tracking had it on track and claimed it would be delivered on time. At what point do I get concerned that I still do not have my package?,order_tracking,none,rules,0.0
+1376740,"Another day, another late ""same day"" delivery. I don't even bother complaining anymore because nothing changes. It's still not here.",complaint,late_delivery,rules,0.0
+2909237,"Shipped with AMZL US. Let me emphasize, this is one of numerous packages that was left at an address of XX77 when our address is XX15. The ppl at that address said that amazon packages from the WHOLE NEIGHBORHOOD have been left there with wrong addresses!",complaint,not_received,llm,8.94
+2258730,I wish every week was 20% off ❤,other,none,llm,7.56
+2553821,Esto contestaron: “I can definitely understand your frustration with receiving this package. Due to the circumstances since the hurricane all packages going to PR are delayed. ^MS” Terrible servicio.,complaint,late_delivery,rules,0.0
+2688103,I have been waiting on a primed package for over a week now #primeproblems,complaint,late_delivery,llm,7.79
+553443,Funny how only “helps” with certain issues. No response on urgent package that will now arrive 6 days late. Nothing “Prime” about that. Long-time Prime member about to call it quits.,complaint,late_delivery,rules,0.0
+1206133,"No, it stated that it was delivered on both occasions when I was @ work! I’m not sure what use your delivery driver would have with 2 books!",complaint,not_received,llm,8.38
+2419967,"""People do not buy an Echo Dot"" as i have just spent 2 hours on the phone been passed between Audible and Echo departments, trying to link my Audible with my Echo Dot. Will be sending back for a full refund!!!",complaint,refund_request,rules,0.0
+1344520,"Cheers, for not delivering the horse head. Now going to as BoJack.. Man?",complaint,wrong_item,llm,7.95
+812210,I ordered a package through prime. Tracking # shows it was delivered but it wasn't. I need it like yesterday so please HELP!!!!!,order_tracking,none,rules,0.0
+2893105,Just found an email saying that an attempt has been made to deliver a parcel. I’ve been in all day. No one has been to the door. #useless,complaint,not_received,llm,8.25
+2496083,"I appreciate trying to get items to me quickly, but it'd be better if they didn't arrive like this. It's not that bad, but still.",complaint,other,llm,8.26
+805568,Frustration is opening an package and realising you ordered the wrong size phonecase,complaint,wrong_item,rules,0.0
+838609,Can't afford.. really want my hands on it or feed my voice to improve it.. may nt b early users bt wil get it later #Alexa #Echo,other,none,llm,8.11
+458992,", From a long time customer, I just want to say that I've always had nothing but excellent help from . I had a couple issues with some recent orders but were quickly resolved. 👊🙌",other,none,llm,8.39
+1763835,can I opt out of having my parcels delivered by Hermes? They're useless.,complaint,other,llm,7.9
+2974771,I've sent a contact form re a package I haven't received... but I've had no reply... can you help?,complaint,not_received,rules,0.0
+1786058,Absolutely. (1) D’Orsay filter: (2) 4” heel: (3) Heeled Mule:,other,none,llm,7.99
+907734,"No response from eBay, though you are trying to bill me $175",complaint,not_received,llm,8.41
+2551086,"Oy, lockers. What a pain in the ass. I have a feeling that if I had it delivered to my home we'd already have it in hand.",complaint,late_delivery,llm,8.17
+421343,pathetic delivery. Delivery guys very abusive over the phone not expected this from #amazon,complaint,other,llm,7.93
+1721498,bought a Moto G5 Plus Amz Prime Ed but Moto does not rel timely secur fixes. Please rel bootloader unlock codes so we can fix it,other,none,llm,7.84
+2347767,It's meant to arrive today yet still hasn't. Why should I pay extra for it's till to take this long.,complaint,late_delivery,llm,8.2
+1740266,"Having nothing but problems with lately as both a buyer and seller.So frustrating;Buyers not paying, sellers not shipping",other,none,llm,8.06
+2453830,"stop forcing ""or best offer"" on us. it's extremely annoying having to cancel and relist every item to remove it.",complaint,other,llm,7.5
+1965296,Not my postcode but the store postcode is TN37 7SQ it's an in Sainsbury's store. Catalogue number is 572/2015 I'm looking to get 1 for 🎅 🎁🎄,other,none,llm,8.76
+725919,"Package that I needed from “out for delivery 9:34 am” me at 12:02 am the next day, packageless..it’s not like I pay extra for 2 day",complaint,late_delivery,llm,8.27
+542116,"I'm on day 4 of my daughter's birthday presents saying ""out for delivery"" and then not showing up. #notcool #sheis11",complaint,late_delivery,llm,8.43
+55887,would i get an email to say when my pre ordered game is out for delivery?,order_tracking,none,llm,7.47
+431083,Nope not yet - due for delivery today (day of release). I'm just super impatient to get reading! Thanks! #TurtlesAllTheWayDown,order_tracking,none,llm,8.35
+1148731,"Package was opened by neighbour!This time package not delivered,e mail received saying unable to deliver.Called to query,stressed safe place",complaint,not_received,llm,8.56
+2986486,HOW is that two day shipping? It’s Wednesday evening the 29th. Expected (two day) delivery ... on the 7th?,complaint,late_delivery,llm,8.36
+248655,"I already contacted customer support, said they were shipping out a replacement by Saturday *SHRUG*",complaint,other,llm,8.11
+836957,"EBay gave me the resend label with usps but I have to return the item through international shipping, is it OK if I do so?",other,none,llm,8.38
+1071106,"but in d end they r not providing d product, they r not even trying to deliver d product .!! Help me to get rid of this.!!(3/3)",complaint,not_received,llm,8.39
+428963,es gibt hier über 300 Wohnungen im Haus wenn der Bote wieder mal vergessen hat den Namen einzutragen App/Karte wird es schwierig,other,none,llm,8.76
+1517780,Cant believe that my friends order the same item at the same time as me &amp; they already have a shipping date of Nov 7 &amp; I dont.,order_tracking,none,llm,8.15
+1148733,"Is on my door mat and not to be given to neighbour. Cust services confirmed this, got home and parcel had been delivered to neighbour! 😡",complaint,not_received,llm,9.16
+2763142,"Turns out the order was in fact a Drive-up order but it showed as a Pick-Up, so the terminology is confusing",other,none,llm,8.33
+602309,So I don't have a safe place to leave my parcels setup &amp; if I did it wouldn't be here in my driveway for all to see. Over £200 worth of Xmas presents just left &amp; recorded as delivered. I'm pretty sure burglars &amp; chancers still work Sunday's too #pooreffort,complaint,not_received,llm,9.7
+2298170,"Seem to recall you guys telling me that before. It’s been “escalated”, promises made that it will never happen again… and it has.",complaint,other,llm,9.52
+2628910,I was given a $5 credit and an “im sorry” for an item I paid $40 with same day shipping for and now the person in chat is struggling to see what she can do for me AND still has zero delivery date for me,complaint,other,llm,8.84
+2015513,Please go and speak to your duty manager and please stop messaging me. I am writing to the Head Office - 2 orders placed now,human_handoff,none,llm,9.29
+2263049,So you courier Hermes have basically lied about attempting to deliver my purchase. I was in at the time they claim and now will have to wait an unacceptable time to get it. Not good enough is it?,complaint,late_delivery,llm,9.63
+2968408,Dear oh dear website UX is really bad. Click on ‘tell us where to leave your package’ only one option ‘provide access code’. So how do I change address or leave instructions??? #UX #CustomerServices #AmazonFail,other,none,llm,8.93
+2945420,"So if this last attempt (again, a week after I tried ""same day shipping"" which is possibly the worst mistake I have made, ever) doesn't work, I guess I just have to take my, and my offices, custom elsewhere? Shipping is supposed to be what *does*!",complaint,late_delivery,llm,9.5
+379315,my Amazon.in order number: 405-5892024-1161118 Sir plz Mujko Aaj 3.00 P.m tak mere address per punchao 3 ke bad hum nhe milege,order_tracking,none,llm,8.82
+413018,"26 minutes and counting, they have no clue when it will arrive. Delivery was Saturday now Sunday but trace date says Tuesday.... just cancel the order, but she can’t manage even that task.",complaint,late_delivery,llm,8.64
+2134652,"Beginning my Christmas shopping today, before heading in to work later on.. Heading to to buy some bargains, and while there do a bit of food shopping as well.. Great place to shop.. Love the xmas advert as well.😊😊😊",other,none,llm,9.35
+2529260,"When I click on ""call me"" it gives me an error in Firefox and nothing happens in Chrome. I've adjusted settings as instructed. Could I maybe DM you a number so that you can get someone to call me?",human_handoff,none,rules,0.0
+1823728,Safe to call you scum at this point.,complaint,other,llm,8.3
+1279906,what is the point in paying for prime shipping when my packages never come on time!!!! 😡,complaint,late_delivery,llm,8.3
+683051,A refund does not put the product in my hand and this was something I needed in a timely fashion. What part of this isn't about money don't you understand?,complaint,refund_request,rules,0.0
+445630,Err thanks and but any idea how I can convince my son this came from santa and not amazon??!! It won't come off! #santaisreal #believeinmagic,other,none,llm,8.29
+2745964,Yes!!!! In a major way. Today is the delivery day... between the 20th and 24th and it has not even been sent to shipment. Plus where’s the point in having prime if I don’t get the agreed standard shipping (4-5/5-7days)????,order_tracking,none,rules,0.0
+2286793,Have called yesterday for the update and as per them packet will be delivered yesterday But till time there is no update or response,complaint,late_delivery,llm,9.26
+1327634,And selected delivery for today between 2-6pm but not received any confirmation email or order number I got this message instead,complaint,not_received,rules,0.0
+480313,where is my parcel!!!,order_tracking,none,rules,0.0
+2912574,"how do they stay in business? Did buy online pick up in store... waited, waited and waited only to be told they are having system issues and I can’t pick up my item. I did buy online so I didn’t have to wait.. now I have to leave and come back later to wait again..",complaint,not_received,llm,9.79
+1572864,"my order still hasn't arrived3 weeks later,seller is not responding to any emails.I need this cancelled &amp; refunded immediately.",complaint,not_received,llm,8.62
+348035,Delivery for today then looked on amazon and get this 03:35Delay Delivery because the customer requests it,complaint,late_delivery,llm,8.55
+1680095,Complaint registered on 23rd of Oct. U guys don't give reference number..Keep telling us to fill the form and then don't respond.. Atleast have some courtesy to call the frustrated customer instead of replying. 9880623193,ticket_status,none,llm,9.8
+391206,See the history. You update irrelevant status without even attempting a delivery.,complaint,late_delivery,llm,8.89
+379314,I am waiting only 3 PM PLEASE DELIVER 3 PM,complaint,late_delivery,llm,9.34
+1216755,"Contacted seller, no luck, he kept it on hold. Return Carrier India Post, Track no EI020002473IN, check on 3/3",order_tracking,none,rules,0.0
+1298958,"Already printed the return label. Unfortunately even with one day shipping, replacement shirt would only get here on Halloween.",complaint,late_delivery,llm,9.41
+2664388,when will your site be up and running? Keep trying but not working. Many thanks.,other,none,llm,8.56
+946533,"Promised, regardless. The delivery date was the only reason I chose that product because I needed it by today.",complaint,late_delivery,llm,8.79
+635964,"Item was purchased in store and showed 45 in stock so didn’t expect to get a opened product. Rejected the first item as it wasn’t sealed but this is always happening at Argos for me , puts me off buying from Argos",complaint,damaged_product,llm,8.49
+905264,Package had issues being delivered because not secure. But another Amazon package was delivered without any issue. No sense in THAT logic.,complaint,other,llm,11.69
+2725848,it says it got dispatched on Wednesday the 8th,order_tracking,none,llm,8.56
+120170,"No me envías un producto que tienen en stock,y la solución es que lo vuelva a comprar y obviamente más caro...para q funciona entonces la preventa de Amazon #amazon #preventa",complaint,wrong_item,llm,6.3
+286780,Your customer service number is also useless (2/2) ORDER # 171-7071960-4441959,complaint,other,llm,5.3
+2348794,Possibly the worst customer service I’ve experienced. Seller is saying she hasn’t received returned order so you have taken my money and I have no product. Please sort this or for me otherwise I’ll be contacting Trading Standards.,complaint,not_received,llm,5.64
+1574287,There is no email. Infact i have dropped around 7 mails and yet to reply. Delivery is not attempted even and false update on amazon tracking,order_tracking,none,rules,0.0
+605082,"hello I have been trying to call your customer service for several days, but always I get unavailable. Why is this so? Don't you have concern towards at least your customer?",human_handoff,none,llm,5.81
+2856605,"do kindles fall under holiday return policy? If I order oasis today, 11/27, do I have until 1/31/18 to return?",other,none,llm,7.55
+197767,The deals are back on starting midnight for the Great Indian Festival. What would be your dream offer? Let us know below 👇,other,none,llm,9.2
+2285056,Amazon India Purchased BAJAJ IMMERSION ROD ORDER NO 171 5505723 9172339 DTD 6.11.2017 RECIVED STONES DELIVERY ON 11.11.2017. REALLY AMAZON IS GRATE,other,none,llm,8.5
+986240,Aspetto il corriere di Amazon con la stessa impazienza di un bambino che sta per compiere gli anni,complaint,late_delivery,llm,7.11
+1635906,I ordered Brown shoes and amazon send me Black ... Its diwali and what to do now,complaint,wrong_item,llm,7.13
+802334,"I had a problem with my order, solved it in minutes! Incredible! Best customer service!",other,none,llm,6.75
+2573456,I have ordered a product 2 different times and still haven't got what I wanted... How many times am I going to have to order it?,complaint,not_received,llm,7.9
+2371350,"to send the package back to them, they assess and then wait for the new product to come back at regular rate which takes over a week each way. I'm in Hawaii. Trouble is the person im talking to has to email their supervisor and it is now 51 minutes into the call.",human_handoff,none,llm,8.75
+976569,hello :) i have some items I'd like to return by post but I've received a new debit card in the mean time - how do I go about getting the refund ? thanks,complaint,refund_request,rules,0.0
+896696,Hola. ¿Cuándo va a estar disponible la tercera temporada de Mr. Robot?,other,none,llm,7.65
+1244206,is it possible there wont be any new stock here? as i can get delivered to family and pay extra courier costs if its not be restocked here?,other,none,llm,7.57
+2570894,#8 my last order from,order_tracking,none,llm,7.63
+173423,. you need to stop using intelcom express Edmonton for your shipping. It's been a whole week and I haven't received my package. They are refusing to delivery it,complaint,not_received,rules,0.0
+161986,"Yes. I just happened to check in the order, because the customer service representative told it was going to be here this morning and it is not here yet...so I checked on line and now it shows that the package was lost by the carrier. That is not what I expected from Amazon Prime",human_handoff,none,rules,0.0
+421342,This is utter nonsense now you will have goons to deliver packages. I have cancelled the order not sure will come back again to Amazon,complaint,other,llm,8.34
+1258992,"Been hearing the same cliche from last 10 days, dont worry atul, be rest assured bla bla bla, its time that you guys deliver the phone",complaint,late_delivery,llm,8.14
+1358062,"y no tenían sistema, me iban a transferir a otro asesor y me colgaron, buen servicio (sarcasm).. (2/2)",human_handoff,none,llm,8.42
+631680,Pathetic service from Amazon to avoid at all cost and informing people not to buy any imported items from Amazon India Order ID 407-2793143-3561942,complaint,other,llm,8.68
+1141909,Probé todas las maneras encontré pero no me ayuda ni me sirve. Compré un altavoz en Amazon. Quería tener la info correcta para la reparación,other,none,llm,7.69
+2834315,Amazon at it again with the delayed shippings with no explanation 🤔,complaint,late_delivery,rules,0.0
+2329101,"Your advisor also told me I have no way of finding out reasons or making an appeal. Which is the most bizarre system. Imagine that in a law court “you’ve done something wrong, we’re not telling you what it is, but you’re guilty!”",human_handoff,none,rules,0.0
+1574283,sorry i cannot. Amazon running prime fraud and just cheating customers.it is not yet out for delivery. I am cancelling all orders.,complaint,other,llm,8.17
+407490,Aquele momento q a te entende,other,none,llm,7.54
+1230405,Yes it has and my sister emailed whoever to see if they can deliver to my new address as i made a mistake i guess &amp; selected old address..😞,order_tracking,none,llm,8.02
+905260,"Package scheduled 2B delivered yesterday but due to carrier issue, just sat at the sort warehouse all day. And now can't be delivered today.",complaint,late_delivery,llm,8.12
+2320710,ur delivery boys misbehaves with customers for not keeping Rs.970 cash ready. better ur inform customer to keep it ready or provide petty cash to ur boys,complaint,other,llm,8.51
+514842,hi I need your help with an order ASAP,order_tracking,none,llm,7.82
+1809344,"It's that season again, but I can't find this anywhere. It's our favorite. Bring it back, please!!!!!",other,none,llm,8.07
+2956010,So now its either i) not delivered ii) delivered to a wrong address - how is this even possible? checked with all my neighbours iii) left outside now in conditions that would ruin the product. I mean honestly its a shambles.,complaint,not_received,llm,9.21
+2823807,"horribly rude staff in your Shirley Sears store, and no returns unless it’s an online order ??",complaint,other,llm,7.94
+693860,"Wir haben das dann mit Lieferschein, Hardcopy aus den Bestellungen und Kontoauszug nachgewiesen.",other,none,llm,8.36
+1595311,"Didn't occur to me to ask. Yes, I ordered through Amazon.fr, order n°408-8418719-0483567.",order_tracking,none,llm,8.7
+1840600,I got d package delivered now...thnx,other,none,llm,7.7
+542106,"No, I'm sorry. You have all of that info right here. I could dm you the tracking and you'd get the same thing I've gotten.",order_tracking,none,rules,0.0
+1448052,"I contacted support. But they can't help. I want to get a refund, I don't want to replace with another k8. Please help",complaint,refund_request,rules,0.0
+2561978,"Get this: found a rug at , scanned it with my app &amp; see it's on sale online, plus there's a Black Friday discount code. Register in store won't match that price, so I come home, order with discounts &amp; will go back to the store to pick it up tomorrow. 🤷",other,none,llm,9.69
+2816340,"Actually, Amazon has missed 2 **Guaranteed** delivery dates in the past 7 week’s. But, that’s past history and one was comp’ed with a free month of Prime.",complaint,late_delivery,llm,8.7
+276350,Thanks! I do understand their concerns - do remind them the item needs to be extracted on delivery 😉,other,none,llm,8.95
+1737534,Got 2 text msg reg order delivery with 2 order numbers UK mail would be delivering. numbers don't work in the UK mail tracker,order_tracking,none,llm,8.23
+147296,Hope this gets resolved quickly since the package is in the country and all it needs to do is be delivered to my house.,complaint,late_delivery,llm,9.09
+682870,"There is maths, then there is M&amp;S maths",other,none,llm,9.72
+545124,Shout out to Kody with online customer service. He was such a BIG help!!,other,none,llm,9.97
+534095,That was the 30th now I checked it’s still not shipped out. Then I was told amazon will refund and I should re order. Now they moved me to another agent who is supposed to handle that but he now has to talk to his supervisor and still no resolution,complaint,refund_request,rules,0.0
+1223524,what is the point in stating a safe place when delivery drivers don’t use it??,complaint,other,llm,9.73
+2092509,What do i do if my television is broken? Do i take it back in to store?,complaint,damaged_product,rules,0.0
+1533720,"hi i ordered a bug home for my lady bug &amp; it came w/o a lid, so I filed a complaint &amp; got a 2nd one w/o a lid. What should I do",complaint,wrong_item,llm,10.92
+2011008,The policy they were stating they “had” to follow was written on a sticky note! An extremely poor customer experience,complaint,other,llm,9.73
+2298167,Yes.. probably a year or two ago. Your drivers don’t seem to manage to read them or choose to ignore.,complaint,other,llm,8.81
+2299073,😡bad service order made yesterday with guaranteed delivery today tracking says by 8pm now got message from liars that deliver that a delivery attempt at 3.19 pm im sat by my front door Bloody liars not impressed #Bad service #liars #amazon,order_tracking,none,rules,0.0
+403053,worst customer support service..,complaint,other,llm,8.67
+2276464,"I️ have one placed on the 8th that is supposedly coming the 13th but hasn’t even shipped yet. Considering I’ve gotten Sat and Sun delivery for a few years now, that is in no way 2-day.",complaint,late_delivery,llm,10.43
+818511,"Hi, please reply, I have been scammed by a buyer who got me to refund them but they have refused to send the item back.",complaint,refund_request,rules,0.0
+413019,It’s a real shame that can’t manage to deliver items on time. Last 3 orders have been bought with one delivery date but changed to several days later. Don’t need my coffee maker to take a week when I have free 2 day shipping. #fail,complaint,late_delivery,llm,10.16
+416388,remember the dresser i ordered from amazon that was fucked? ya i ordered a desk from amazon and it also came broken lmao :),complaint,damaged_product,rules,0.0
+439634,Thank you. Email sent!,other,none,llm,8.6
+1979672,Getting your own house means dreaming of a dyson stick vacuum and cute shower curtains.,other,none,llm,8.67
+1258933,Hi. I pre ordered item on 30th Sept. Order no 205-1103025-5061154. Release date is tomo. No del info. Is it arriving. Thanks.,order_tracking,none,llm,9.2
+2631479,A call back was promised to me within 48hrs from billing desk by amazon India regarding refund but not a single call is there #Unhappy,complaint,refund_request,rules,0.0
+449934,hello. I sent a message via this link over 24 hours ago and no response yet. Can you help please? Also I would like to cancel one of the 2 orders I placed before my account was frozen,human_handoff,none,llm,9.07
+419649,AMZN L is the WORST delivery service EVER!!,complaint,late_delivery,llm,7.39
+534092,I’ve talked to 5 people already. My order that’s 300 USD was delayed. I’ve talked to 5 amazon agents already 2 said shipment was already high priority and will be re shipped in 24 hrs. Only for me to find out now it hasn’t been reshipped! I have the chat transcripts,complaint,late_delivery,rules,0.0
+2514245,Cheating n Harrassment by Amazon India They delivered Defective Mobile Phone and are not admatting it,complaint,damaged_product,rules,0.0
+379639,looking to buy action camera from Amazon india your products are not available on that... Help me out,other,none,llm,7.21
+917838,"Pathetic and frustrating service, feeling bad about service, day by day degrading service, no timely delivery every time missed delivery",complaint,late_delivery,llm,7.69
+2852205,"hi, is my order gonna be delivered today? It says out for delivery but nothing yet",order_tracking,none,llm,7.33
+946535,Label on the 10th but that fedex didn't actually receive the package until lastnight. Either way I didn't get my package on the date I was,complaint,late_delivery,llm,8.76
+347751,got delivery on 5th still no installation done &amp; got a call for installation in Pune but I bought a product in Navi Mumbai 😂😂🙄🤔😏,complaint,other,llm,9.56
+1513361,"Also had a parcel delivered today to my next door neighbours garden, tracking said it was handed to resident at my address",order_tracking,none,rules,0.0
+2884188,"Pues hice el encargo de una pulsera, para sorprender a mi esposa en el aniversario. En Amazon decía que se entregaría el 29 y de madrugada vi que saldría hoy en reparto, escribí para cambiar la fecha a mañana, pero le hablaron a mi esposa diciendo de la pulsera para mañana 😔",complaint,late_delivery,llm,10.42
+2980890,What a fake support have. Fist you give fake promises to customers and then show your true​ colors Worst support guys... Worst support.,complaint,other,llm,8.73
+1840594,U missed and crossed the deadline ...m getting out for delivery msg since last 3 days and then in day end unsuccesful msg..nobody even visit,complaint,late_delivery,llm,8.6
+80728,"I love you, but... here's an idea- how about using unlabeled, or holiday packaging for orders during the holidays so our kids don't see what they are getting every time an Amazon box is delivered?! We are going to stores now so we don't spoil our son's Christmas.",other,none,llm,9.28
+972719,ORDER # 403-7748261-3709940 id. now you will get my information. n tell the date when will i get my money. dont make loop n hole in the loop,order_tracking,none,llm,9.35
+1717402,"Not only did these idiots at not cancel the order, but they sent the wrong item! UNBELIEVABLE.",complaint,wrong_item,rules,0.0
+784736,"Well, it’s water resistant, not waterproof. Alright, Thanks!",other,none,llm,8.18
+895922,What ! Nothing have been post,complaint,not_received,llm,9.49
+191611,pretty sure inside my wheelie bin is not a safe place for my parcel,complaint,not_received,llm,9.4
+1202750,Voici mon numéro de commande N° de commande : 405-8715328-2306714,order_tracking,none,llm,8.38
+436890,I just placed an order that included prime 2 day shipping and it says my delivery is estimated as 10/16? How is that 2 days?,order_tracking,none,llm,9.03
+2384416,Can’t beat Instore Bakery ‘Extra Mature Cheddar and Red Leicester Cob’ toasted ever so slightly .. lovely. #NotJustAnyBread,other,none,llm,8.23
+553442,"Thanks LB for helping me out, I appreciate it! 😊",other,none,llm,7.55
+1231238,But Tumble Leaf is your product. I can’t get your product on your service. Something seriously wrong with that.,complaint,wrong_item,llm,8.83
+2610761,"I am a regular user of Amazon. And even purchased echo, and the first time I am facing such issue and no customer care is even ready to listen. Please refund my money. And when at least one of the phone is still packed which I did bot open due to faulty first one.then y not refun",complaint,refund_request,rules,0.01
+2139746,"Dear - thanks for wasting my time on hold and a rep who couldn’t guarantee a resolution! The point of prime to actually get me order... a week to ship and deliver, are you kidding me???",complaint,late_delivery,llm,9.18
+2212154,Everything I've purchased off this week has been cancelled by them AFTER they've taken my money. They've become the conmen of internet shopping. Lets hope they refund my money as quickly as they took it!,complaint,refund_request,rules,0.0
+2763144,Drive-up orders are reverting to pick-up orders. Snafu in Target 🎯 App? Concerne heading to Burnsville store,other,none,llm,9.25
+543308,Omg 4 times I have took a day off work and you delivered the wrong thing!!!! What a joke 😡,complaint,wrong_item,llm,9.4
+2392287,Oh sorry! Delivery :),other,none,llm,9.92
+1680100,"They won't call, they won't give complaint number, they don't have official customer care number to followup...I might have spent hours to explain the same problem to every CS guy... WISH U WOULDN'T HAVE GIFTED ME THAT CARD",ticket_status,none,rules,0.0
+1384449,When you read this help me? Is it unlimited or one time use,other,none,llm,10.44
+669775,Order #405-0201312-7177957,order_tracking,none,llm,9.43
+814243,"prime ""guaranteed delivery"" is a joke, so thanks for ruining my Halloween costume for tomorrow 👍🏼👍🏼",complaint,late_delivery,llm,9.59
+1268249,Vous avez démontré plusieurs fois déjà qu'être navré faisait partie de vos compétences. Ce serait bien qu'il en soit autant pour le service.,complaint,other,llm,9.12
+2762026,I want to return a consignment and I don't know the process.pl tell me,other,none,llm,8.48
+1245957,why do you offer prime shipping for a fee per month and items don't deliver on time,complaint,late_delivery,llm,8.36
+905266,"And now the powder was delivered. How though, the location was not secure and nobody signed for it. Now sure how that makes any sense.",complaint,not_received,llm,9.1
+2227015,"day has come from. Again, I live in a somewhat rural area.",other,none,llm,8.11
+721255,Olee y la 13h y no hace entrega ni ni me dan una solución.Vergonzoso!!,complaint,late_delivery,llm,10.0
+1574274,"Already done it. No callback no mail yey from your side. If not delivered tomorrow morning, will cancel order.",complaint,late_delivery,llm,9.13
+2393537,now complete information about the product . Now they say they are sorry,other,none,llm,9.03
+2871508,so the package that i needed today really took 2 hours to go from Ontario to San Bernardino lol,complaint,late_delivery,llm,8.47
+1134069,Bloglink so blockiert wird aber wenn ich ehrlich bin würde ich selbst auch nie auf so einen Link klicken um die vollständige,other,none,llm,8.4
+344621,"This the second package I’ve had issues with, Amazon gotta do better",complaint,not_received,llm,8.03
+481440,When I picked up my online to store order I was surprised to be told that the promotional gift cards would be mailed to me. I guess they meant email. I don’t have the email. I have gone and looked at the date it shows on my order. I will never do the online to store.,complaint,other,llm,9.82
+917835,"Yes i did, even i tried since last couple of days for 2-3 orders continuously ,but sorry to say it is not responsive and sensible.",complaint,other,llm,8.81
+1810900,Hi!! Who can help me with a refund of the ebay global shipping center and some import charges I paid for? Thank you,complaint,refund_request,rules,0.0
+1219111,Hey ! Why are you handcuffing your mobile phone sales people with very old computers?? I’ve been here over an hour to buy a phone.,other,none,llm,8.44
+2680890,When your driver delivers to completely the wrong address then can’t gain access to retrieve the parcel... /cc,complaint,not_received,llm,8.84
+2973864,your proprietary network of delivery drivers is an absolute disaster.,complaint,late_delivery,llm,8.24
+1634464,please stock key lime Le Croix at you boca Park Las Vegas location.,other,none,llm,8.25
+1843537,Thanks for ignoring me as well real classy move,other,none,llm,7.81
+391202,I did report this to the support team a couple of times but nothing helped. I have no other option but to cancel the order.,complaint,refund_request,llm,8.49
+685649,another quality delivery. Package left on doorstep - in the rain all night. Apparently is was 'handed to the resident'. #awfulcustomerservice,complaint,damaged_product,llm,8.62
+181196,Can I buy an item on .com &amp; have it delivered to Nigeria ?,other,none,llm,8.56
+1523504,thx. #Norwich store could donate the refund amount to a local charity for agri sector - like 😊,complaint,refund_request,rules,0.0
+832671,Hello sir i am very disappointed that my delivery date was 12 oct and i track my package from amazon app its in Ahmedabad 1/2,order_tracking,none,rules,0.0
+2557200,I just keep getting emails saying they have failed to deliver and I don’t know why. If I DM order numbers can you look into it please?,complaint,not_received,llm,8.62
+719885,I haven't gotten any packages at all. Some were supposed to come Saturday and some today. Nothing yet. 😕,complaint,not_received,llm,9.05
+84772,I can't get past this screen...,other,none,llm,8.47
+1738982,I've tried but I can't contact them as I haven't revieved any tracking info and it looks like is a pointless resort as it's not bothered with in the slightest. I can't call them as they want the tracking number which I don't have.,order_tracking,none,rules,0.0
+1464199,How can my amazon pay deduct money without having CVV? (I am able to pay using Amazon pay without entering CVV ),other,none,llm,8.68
+972724,you are telling in call we will refund your money within 2 days but no call till now,complaint,refund_request,rules,0.0
+2846332,What part of the watch is broken? Send us a pic we may be able to help.,complaint,damaged_product,rules,0.0
+1283444,"Never using again. U cancel my purchase, charge me anyway, &amp; refuse to refund or do anything to make it right? Unbelievable.",complaint,refund_request,rules,0.0
+2909239,My wife has just gotten off the phone with a rep that was nice enough to call her back. She also explained to them how egregious the delivery diver's behavior has been for the whole neighborhood. I am beyond shocked at how many packages were just lazily dropped at the wrong place,complaint,late_delivery,llm,9.51
+2581912,tell me why I keep getting packages that I did not order,complaint,wrong_item,llm,8.38
+311015,#AmazonHaiTaiyyarToLootPeople #KarloMilkeTayyari to loot people ... You can be the next victim of this fraudulent organization.,other,none,llm,8.34
+669181,"Hey what's the protocol for a package that wasn't delivered, but you say it's delivered. 👀",complaint,not_received,llm,8.5
+27368,Option is 1 or 2 tickets...how can I exceed?,other,none,llm,7.8
+1194531,I cancelled my order. No use in getting things after I need them. Just confused as to why I paid extra and they wouldn’t be here,complaint,refund_request,llm,8.62
+1986958,"Mine was delayed and hasn’t arrived yet - also said out for delivery today. Absolute joke, especially as I phoned on Saturday as it hadn’t..",complaint,late_delivery,rules,0.0
+2236515,"I bought a lgg5 on the 26th June, and today I dropped it an the screen broke. Can I get it fixed?, I have the receipt.",complaint,damaged_product,llm,8.5
+1541899,"p.s. cancel my prime membership, no point in getting free 2 day shipping on broken junk.",complaint,damaged_product,rules,0.0
+382902,In fact product is late by 3days (72hrs) still ur only resolving help ur policy guys. If u can't get product deliver then y u keep festivals,complaint,late_delivery,rules,0.0
+2419242,Yes it keeps happening lately. Used to be great but now not good. I am beginning to feel I can’t trust delivery for anything important.,complaint,other,llm,8.73
+445629,"Thanks it was shipped in an Amazon box, but they also stuck the tape on the product itself. Nothing they can do apparently.",other,none,llm,8.96
+1722153,"after cancelling an order yesterday, this morning at 7.30am(!) I’m called to be told the delivery will be today. WTF?",complaint,late_delivery,llm,9.15
+1044200,Love the Pantry service. You get so much more than just a grocery delivery! #playhouse #amazonpantry,other,none,llm,8.59
+2309502,Love it when prices of stuff I have in my cart on Amazon goes down 😊,other,none,llm,8.02
+1333607,Amazing packaging by for my order of oats and air 🤦,other,none,llm,8.01
+726385,product not delivered but status updated as recd by customer! Number blocked for raising complain after 5 calls. No reply 2mails,complaint,not_received,llm,8.72
+2764439,Follow this links (via app) -&gt; more about Sonos / Amazon -&gt; 100 day.,other,none,llm,8.14
+1225788,No reason listed. But the Amazon tracking said that it left the carrier facility today.,order_tracking,none,rules,0.0
+1095656,I need to cancel an order and the seller is unresponsive!,complaint,refund_request,llm,8.75
+2474766,as a prime member my order will reach me after 6 days of order. Whats the benefit of #primemembership ?,other,none,llm,7.76
+1223516,Tried and response not until 12 hours. I need to ensure my order shows the safe place I provided. Order needed for weekend.,complaint,late_delivery,llm,8.33
+1329059,No all stores are saying sold out,complaint,not_received,llm,7.95
+1533676,i’m supposed to be receiving a refund for amazon prime. i cancelled on 10/22. when will i receive my refund?,complaint,refund_request,rules,0.0
+1010400,"Hi, do you have a UK helpline telephone number ?",human_handoff,none,llm,8.22
+2306308,Dissapointed with how my package was delivered today! 😠 Left out in the rain to get soaked and ruined!,complaint,damaged_product,llm,8.15
+2803294,"Hey guys, having issues with my second pair of soundsports - essentially the point where the wire meets the aux shorted and only one headphone works (no excess water etc). Purchased from Bose Amazon in March 17. Any help? Love the product, want to stay a user.",complaint,damaged_product,llm,10.34
+1986495,A lovely autumn bouquet from friends at who are missing me. Apologies to for being so bad a flower arranger.,complaint,not_received,rules,0.0
+2376177,This is out of pocket I’ve been checking the mail since Sunday. If I got a $1 for everytime I checked it my order would’ve been for free. Smh,complaint,not_received,llm,8.96
+197766,Why only 3000 exchange price for #Oneplus3T when trying to buy #OnePlus5 ??,other,none,llm,8.21
+1159092,Order Id 405 44029023485951 - They haven't delivered my package yet but have updated as the product was delivered already. 🤷,complaint,not_received,llm,9.14
+2319601,"In the era of digital Indian being promoted by , my prime account at amazon stands suspended for last 1 week because you won’t accept my address details proof by mails. Are you really on right track.??",order_tracking,none,rules,0.0
+2553822,Acabo de enviarles el tracking,order_tracking,none,rules,0.0
+1414139,"Disappointed that seem to be able to deliver a parcel without signature, you say its delivered but we never received",complaint,not_received,rules,0.0
+2516956,"Is there something going on this weekend?? I have Amazon Prime so I chose two day shipping. But for some reason its earliest delivery date is Nov 21??? That's really strange, that's next TUESDAY. Something going on this Sat and Mon??",order_tracking,none,llm,8.99
+773478,Dear why does it say #prime if it still takes a week to arrive? And it's in stock? I'm super sad.... #HalloweenPartyThisWeekend,complaint,late_delivery,llm,8.63
+2858111,Will they attempt another delivery?,complaint,not_received,llm,7.88
+2610764,"Amazon Fashion: Buy Footwear, Clothing &amp;amp; Fashion Accessories online for M... via @",other,none,llm,8.32
+2931305,Fab when you pay 6 quid for one day delivery and it then tells you sorry it'll be two days....,complaint,late_delivery,llm,8.24
+783280,If my credit card amount deducted we will see u in Court Pura ghar wakilo SE bhara hi,other,none,llm,8.14
+2283712,That moment when Amazon takes a picture of your package on your porch but it's not your porch and you didn't receive the package....,complaint,not_received,rules,0.0
+256644,"i stg, my dress from better come in tomorrow...",order_tracking,none,llm,8.36
+2039920,shame that the pharmacy in your Columbia MD is so awful that I detest going in to the store! #nocustomerservice,other,none,llm,8.15
+713297,closed an order after I reported the item undelivered &amp; not refunded. Guess petty theft from college students is their bus model,complaint,not_received,llm,9.0
+2875083,amazon prime package was said to be delivered today by 9pm!!! Its almost 12am,complaint,late_delivery,llm,8.21
+1252527,"is there some issue with gateway? I've been not getting my updated balance! Did not receive the cashback I was supposed to, for my last order during Diwali sale. Please help!",complaint,not_received,rules,0.0
+2291208,"Yes - guaranteed delivery date of today, didn't turn up. Had this problem with my last order, too.",complaint,late_delivery,llm,9.06

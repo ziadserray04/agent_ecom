@@ -15,6 +15,11 @@ from dotenv import load_dotenv
 RACINE = Path(__file__).resolve().parent.parent
 
 # Valeurs du .env ; a defaut (ex. sur une autre machine), des valeurs de test.
+# Les tests n'envoient jamais de traces a Langfuse (fixe AVANT de lire le .env, qui ne l'ecrase pas).
+os.environ["LANGFUSE_ENABLED"] = "false"
+# Notre modele d'intentions est desactive : les tests restent previsibles meme apres un entrainement.
+# (tests/test_modele_intentions.py l'active avec un petit modele d'essai.)
+os.environ["INTENT_MODEL_ENABLED"] = "false"
 load_dotenv(RACINE / ".env")
 os.environ.setdefault("DATABASE_URL", "postgresql://agent:change_me_local@localhost:5433/agent_ecom")
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "0" * 40)

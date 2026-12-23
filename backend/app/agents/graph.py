@@ -23,10 +23,11 @@ from typing import Annotated, Any, TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
-from app import orders, tickets
+from app import observability, orders, tickets
 from app.agents import templates
 from app.agents.guard import verifier
-from app.agents.llm import (LLM, TriageResult, classify_with_rules, complaint_category,
+from app.agents.trained import TrainedModel
+from app.agents.llm import (LLM, TriageResult, classify_with_rules, complaint_category, deviner_avec_modele,
                             extract_order_id, extract_ticket_id, wants_human)
 
 # Memoire des conversations (en RAM : perdue au redemarrage de l'API).
@@ -57,6 +58,8 @@ class SupportState(TypedDict, total=False):
     escalation_reason: str | None
     source: str                   # "llm" (redige et valide) ou "template"
     llm_available: bool
+    triage_source: str | None     # qui a compris le message : rules, model (entraine), llm, context
+    triage_confidence: float | None
 
 
 @dataclass
@@ -102,17 +105,35 @@ def priorite(categorie: str, faits: dict) -> str:
     return "low"
 
 
+# Cas "clairs" : message compris par les regles, par notre modele entraine, ou par le contexte.
+CAS_CLAIRS = ("rules", "model", "context")
+
+
 def construire_graphe(services: Services):
     conn, llm = services.conn, services.llm
+    notre_modele = TrainedModel()
 
-    def rediger(tache: str, faits: dict, message: str, modele: str) -> tuple[str, str, bool]:
-        """Reponse du LLM si elle passe le garde-fou, sinon le modele. -> (texte, source, llm ok)"""
+    def rediger(tache: str, faits: dict, message: str, modele: str,
+                compris_par: str | None = None) -> tuple[str, str, bool]:
+        """Qui ecrit la reponse ? -> (texte, source, llm ok)
+
+        Mode hybride (le chat) : pour un cas clair, NOTRE modele ecrit (instantane) ; pour un cas
+        difficile, ou si notre modele n'a pas de phrase sure, Qwen ecrit. Le garde-fou verifie
+        toujours ; si la reponse est refusee, on envoie le modele de reponse (template)."""
+        if getattr(llm, "hybrid", False) and compris_par in CAS_CLAIRS:
+            try:
+                texte = notre_modele.write(tache, faits, message)
+            except Exception:
+                texte = ""
+            if texte and verifier(texte, faits)[0]:
+                return texte, "trained", True
         try:
             texte = llm.write(tache, faits, message)
         except Exception:
             return modele, "template", False
         fidele, _ = verifier(texte, faits)
-        return (texte, "llm", True) if fidele else (modele, "template", True)
+        # "llm" = Qwen ; "trained" = notre redacteur (moteur "notre modele").
+        return (texte, getattr(llm, "source_name", "llm"), True) if fidele else (modele, "template", True)
 
     def commande_du_client(state: SupportState, intention: str, categorie: str):
         """-> (detail de la commande, mise a jour d'etat, reponse a envoyer si on doit s'arreter)."""
@@ -139,6 +160,7 @@ def construire_graphe(services: Services):
         maj = {"agent": "triage", "reply": "", "ticket_id": None, "escalated": False,
                "escalation_reason": None, "source": "template", "llm_available": True,
                "pending_intent": None, "pending_category": None,
+               "triage_source": None, "triage_confidence": None,
                "history": tour("user", message)}
         # Conversation deja transferee a un conseiller : on lui fait suivre le message.
         ticket_humain = state.get("handoff_ticket_id")
@@ -154,16 +176,22 @@ def construire_graphe(services: Services):
 
         if wants_human(message):
             resultat = TriageResult(intent="human_handoff")
+            maj["triage_source"] = "rules"
         elif order_id and state.get("pending_intent"):
             # Le client repond a notre question "quelle commande ?" : on reprend sa demande.
             resultat = TriageResult(intent=state["pending_intent"],
                                     complaint_category=state.get("pending_category") or "none")
+            maj["triage_source"] = "context"
         else:
             try:
                 resultat = llm.classify(message, state.get("history", []))
+                maj["triage_source"] = getattr(resultat, "source", None)
             except Exception:
-                resultat = classify_with_rules(message)
+                # LLM en panne : notre modele entraine s'il est sur de lui, sinon les regles.
+                resultat = deviner_avec_modele(message, exiger_categorie=False) or classify_with_rules(message)
+                maj["triage_source"] = getattr(resultat, "source", "rules")
                 maj["llm_available"] = False
+            maj["triage_confidence"] = getattr(resultat, "confidence", None)
 
         categorie = resultat.complaint_category
         if resultat.intent == "complaint" and categorie == "none":
@@ -182,7 +210,7 @@ def construire_graphe(services: Services):
         faits = faits_suivi(detail)
         texte, source, llm_ok = rediger(
             "Tell the customer the current status of the order, the relevant date and whether it is late.",
-            faits, state["message"], templates.tracking(faits))
+            faits, state["message"], templates.tracking(faits), state.get("triage_source"))
         return {**maj, "agent": "tracking", "reply": texte, "source": source,
                 "llm_available": state.get("llm_available", True) and llm_ok,
                 "history": tour("assistant", texte, "tracking")}
@@ -219,7 +247,7 @@ def construire_graphe(services: Services):
         texte, source, llm_ok = rediger(
             "Apologize briefly, give the ticket number and explain that the support team will follow up. "
             "If new_ticket is false, say that a ticket was already open for this issue.",
-            faits, state["message"], templates.complaint(faits))
+            faits, state["message"], templates.complaint(faits), state.get("triage_source"))
         escalader = ticket["priority"] == "high" and not ticket["escalated"]
         resultat = {**maj, "agent": "complaints", "reply": texte, "source": source,
                     "ticket_id": ticket["ticket_id"],
@@ -316,7 +344,12 @@ def run_turn(conn, llm: LLM, customer_id: str, conversation_id: str, message: st
     graphe = construire_graphe(Services(conn=conn, llm=llm))
     # La memoire est rangee par client ET par conversation : impossible de lire celle d'un autre.
     config = {"configurable": {"thread_id": f"{customer_id}:{conversation_id}"}}
-    etat = graphe.invoke({"customer_id": customer_id, "message": message}, config)
+    # Etape 7 : si Langfuse est configure, chaque message devient une trace (sinon rien ne change).
+    with observability.suivi(customer_id, conversation_id) as callbacks:
+        if callbacks:
+            config["callbacks"] = callbacks
+            config["run_name"] = "support-turn"
+        etat = graphe.invoke({"customer_id": customer_id, "message": message}, config)
     return {
         "reply": etat["reply"],
         "agent": etat["agent"],
@@ -326,4 +359,6 @@ def run_turn(conn, llm: LLM, customer_id: str, conversation_id: str, message: st
         "escalated": etat.get("escalated", False),
         "source": etat.get("source", "template"),
         "llm_available": etat.get("llm_available", True),
+        "triage_source": etat.get("triage_source"),
+        "triage_confidence": etat.get("triage_confidence"),
     }

@@ -1,0 +1,20 @@
+{
+ "train": {
+  "messages_clients": 4086,
+  "reponses_trouvees": 3327,
+  "reponses_propres": 2174,
+  "paires_gardees": 2174
+ },
+ "validation": {
+  "messages_clients": 839,
+  "reponses_trouvees": 665,
+  "reponses_propres": 429,
+  "paires_gardees": 429
+ },
+ "test": {
+  "messages_clients": 955,
+  "reponses_trouvees": 764,
+  "reponses_propres": 489,
+  "paires_gardees": 489
+ }
+}

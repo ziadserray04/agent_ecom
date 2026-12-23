@@ -94,6 +94,16 @@ def escalate_ticket(conn, customer_unique_id: str, ticket_id: int, reason: str) 
     return _propre(ticket)
 
 
+def delete_tickets(conn, customer_ids: list[str] | None = None) -> int:
+    """Supprime des tickets et leur historique (remise a zero de la demo). None = TOUS les tickets."""
+    with conn.cursor() as cur:
+        if customer_ids is None:
+            cur.execute("DELETE FROM tickets")
+        else:
+            cur.execute("DELETE FROM tickets WHERE customer_unique_id = ANY(%s)", (list(customer_ids),))
+        return cur.rowcount
+
+
 def list_tickets(conn, customer_unique_id: str) -> list[dict]:
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(SQL_LIST, (customer_unique_id,))

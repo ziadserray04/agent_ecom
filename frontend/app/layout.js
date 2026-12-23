@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Olist Support - PFA EMSI 43",
-  description: "Multi-agent customer support demo (LangGraph + FastAPI + local LLM)",
+  title: "Support Center",
+  description: "Customer support for your orders: tracking, problems and refunds.",
 };
 
 export default function RootLayout({ children }) {

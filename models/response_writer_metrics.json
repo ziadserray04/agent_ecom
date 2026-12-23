@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-23T20:22:12",
+ "k": 30,
+ "modele_1": "la partie 1 de notre modele",
+ "paires_entrainement": 2299,
+ "paires_test": 440,
+ "repartition_train": {
+  "order_tracking": 266,
+  "human_handoff": 63,
+  "complaint": 1373,
+  "other": 204,
+  "ticket_status": 15
+ },
+ "ms_par_reponse": 1.44,
+ "test": {
+  "notre_redacteur": {
+   "f1_mots": 0.275,
+   "rouge_l": 0.274
+  },
+  "toujours_la_meme_phrase": {
+   "f1_mots": 0.242,
+   "rouge_l": 0.212
+  },
+  "phrase_au_hasard": {
+   "f1_mots": 0.147,
+   "rouge_l": 0.142
+  }
+ },
+ "phrase_la_plus_frequente": "I'm sorry! This isn't the experience we want you to have!",
+ "exemples": [
+  {
+   "client": "where is my order? I paid for 1 day delivery yesterday and no notification to say to pick it up at the pick up point.",
+   "conseiller": "I am sorry for the wait!",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "No. But the amazon package tape was broken, and i could see visibly where someone taped it back with their own tape",
+   "conseiller": "If the tape becomes damaged during transit, the shipper will sometimes re-tape a package so the contents don't fall out.",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "Someone opened my amazon package, and retaped it. I don't know if it was the delivery driver or someone in the neighborhood",
+   "conseiller": "I'm sorry your package was tampered with.",
+   "notre_redacteur": "I'm sorry for the trouble."
+  },
+  {
+   "client": "It did not say on the tracking who was carrying it. I did get contacted from Amazon and now they promised first thing in the morning.",
+   "conseiller": "I'm sorry for the delay. Please keep us in the loop and let us know if you receive the package by the new date.",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "Tuesday but i got an email saying it was delivered on monday and ive asked everyone in my household but they all confirmed nothing came in",
+   "conseiller": "I'm sorry about the trouble with this! We'd like to help.",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "Bought an item on ebay, it arrived today and it's not as described (seller classified it as something else to do a markup). They don't accept returns, but I want a refund since it was false advertising. What can I do?",
+   "conseiller": "It's possible to still open a return in these cases even if the seller doesn't accept it as it qualifies for our Money Back Guarantee program.",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "no delivery after 7 days of fake promises.. this is not what is expected from a brand that is \"Trusted By Crores ofIndians\"",
+   "conseiller": "That's not cool; I'm so sorry to learn about the delay with the delivery. We never want you to experience this.",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "When we got the table from it wasn't delivered to our door. No, my awesome audience of zero. It was left in our driveway. By the time we got the table inside, guess what we found? I know, the suspense is killing you. It's killing me too.",
+   "conseiller": "This is certainly not the order experience we want our guests to have.",
+   "notre_redacteur": "I'm sorry for the trouble."
+  },
+  {
+   "client": "Well it now says being delivered tomorrow. I have to work and wont be home for package. Why guarantee a date if it always changes?",
+   "conseiller": "I'm very sorry your package has been delayed!",
+   "notre_redacteur": "I'm sorry for the delay."
+  },
+  {
+   "client": "if my package is expected to be delivered tomorrow why does it not show shipped yet status?",
+   "conseiller": "Please keep us updated on the packages arrival.",
+   "notre_redacteur": "I'm sorry for the delay."
+  }
+ ],
+ "types": [
+  "Appreciate your understanding.",
+  "I understand your concern.",
+  "I'm sorry about that.",
+  "I'm sorry for the delay in delivery.",
+  "I'm sorry for the delay.",
+  "I'm sorry for the frustration!",
+  "I'm sorry for the inconvenience caused.",
+  "I'm sorry for the poor experience.",
+  "I'm sorry for the trouble with your delivery.",
+  "I'm sorry for the trouble with your orders!",
+  "I'm sorry for the trouble.",
+  "I'm sorry for the wait on your order.",
+  "I'm sorry for the wait.",
+  "I'm sorry to hear about this experience.",
+  "I'm sorry we've let you down!",
+  "I'm sorry you haven't received your order.",
+  "I'm sorry your order hasn't arrived.",
+  "I'm sorry! This isn't the experience we want you to have!",
+  "Please keep us updated on the delivery. We want to ensure it arrives.",
+  "Sorry for the inconvenience.",
+  "Sorry to hear this.",
+  "Thanks for reaching out.",
+  "We'd like to have a closer look into this with you.",
+  "We'd like to help in any way we can.",
+  "We'd like to help.",
+  "We'd like to look into this with you.",
+  "We'd love to help.",
+  "We're here to help!"
+ ]
+}

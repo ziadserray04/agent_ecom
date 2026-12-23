@@ -17,3 +17,9 @@ httpx>=0.27
 # --- Etape 5 : agents (LLM local avec Ollama) ---
 langgraph>=1.0,<2
 langchain-ollama>=0.3.4,<2
+
+# --- Etape 7 : observabilite (facultatif : sans cles, rien n'est envoye) ---
+langfuse>=5,<6
+
+# --- Etape 7 : notre modele d'intentions entraine (meme version partout : PC et Docker) ---
+scikit-learn>=1.9,<1.10
