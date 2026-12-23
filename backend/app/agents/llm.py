@@ -18,6 +18,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, Field
 
+from app.agents import classifier
 from app.config import get_settings
 
 Intent = Literal["order_tracking", "complaint", "ticket_status", "human_handoff", "other"]
@@ -30,6 +31,13 @@ class TriageResult(BaseModel):
     intent: Intent = Field(description="What the customer wants.")
     complaint_category: Category = Field(
         default="none", description="Type of problem if intent is complaint, otherwise none.")
+
+
+class TriageDecision(TriageResult):
+    """TriageResult + qui a decide : regles, modele entraine ou LLM (affiche en mode demo).
+    Ces deux champs ne sont jamais demandes au LLM (son schema reste TriageResult)."""
+    source: str = "llm"
+    confidence: float | None = None
 
 
 class LLM(Protocol):
@@ -55,13 +63,17 @@ STRICT RULES:
 - Use ONLY the information in FACTS. Never invent dates, amounts, statuses, delays or promises.
 - If something is not in FACTS, say that you do not have this information.
 - Amounts are in Brazilian reais: write them like R$ 72.19 (never $ alone, never another currency).
-- Do not show JSON or field names. You may quote the order id and the ticket number from FACTS."""
+- Do not show JSON or field names. You may quote the order id and the ticket number from FACTS.
+- Every sentence must come from FACTS. One short apology is allowed; no other extra sentence."""
 
 
 class OllamaLLM:
     """LLM local servi par Ollama (modele et adresse lus dans .env)."""
 
-    def __init__(self) -> None:
+    def __init__(self, use_model: bool = True) -> None:
+        """use_model=False : Qwen seul pour comprendre ET ecrire (moteur "qwen" de la comparaison).
+        use_model=True (le chat) : hybride, notre modele comprend et ecrit les cas clairs, Qwen les autres."""
+        self.hybrid = use_model  # lu par le graphe : notre modele ecrit les cas clairs
         from langchain_ollama import ChatOllama
 
         settings = get_settings()
@@ -76,16 +88,21 @@ class OllamaLLM:
         if settings.ollama_think is not None:
             options["reasoning"] = settings.ollama_think
         self._ecrit = settings.llm_writing
+        self._modele = use_model
         self._chat = ChatOllama(**options)
         self._classifier = self._chat.with_structured_output(TriageResult)
 
     def classify(self, message: str, history: list[dict]) -> TriageResult:
         evident = classify_confident(message)
         if evident is not None:
-            return evident  # cas evident : pas besoin du LLM
+            return TriageDecision(**evident.model_dump(), source="rules")  # cas evident : pas de LLM
+        devine = deviner_avec_modele(message) if getattr(self, "_modele", True) else None
+        if devine is not None:
+            return devine  # notre modele entraine est sur de lui : pas besoin du LLM
         contexte = "\n".join(f"{tour['role']}: {tour['content']}" for tour in history[-4:])
         demande = f"Conversation so far:\n{contexte or '(none)'}\n\nNew customer message:\n{message}"
-        return self._classifier.invoke([("system", TRIAGE_PROMPT), ("human", demande)])
+        resultat = self._classifier.invoke([("system", TRIAGE_PROMPT), ("human", demande)])
+        return TriageDecision(**resultat.model_dump(), source="llm")
 
     def write(self, task: str, facts: dict, message: str) -> str:
         if not self._ecrit:
@@ -160,6 +177,25 @@ def classify_confident(message: str) -> TriageResult | None:
     if SUIVI_EVIDENT.search(message):
         return TriageResult(intent="order_tracking")
     return None
+
+
+def deviner_avec_modele(message: str, exiger_categorie: bool = True) -> TriageDecision | None:
+    """Intention donnee par notre modele entraine (scripts/entrainer_modele.py), s'il est assez sur.
+
+    Le modele donne l'intention ; la categorie d'une reclamation vient des mots-cles. Sans mot-cle,
+    on laisse le LLM choisir la categorie (exiger_categorie=True), ou on met "other" s'il est en panne.
+    """
+    resultat = classifier.deviner(message)
+    if resultat is None:
+        return None
+    intention, confiance = resultat
+    categorie = "none"
+    if intention == "complaint":
+        categorie = complaint_category(message) or ("other" if not exiger_categorie else "")
+        if not categorie:
+            return None
+    return TriageDecision(intent=intention, complaint_category=categorie, source="model",
+                          confidence=round(confiance, 2))
 
 
 def classify_with_rules(message: str) -> TriageResult:

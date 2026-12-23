@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-23T19:24:29",
+ "c": 0.3,
+ "seuil": 0.4,
+ "exemples_entrainement": 1590,
+ "repartition_train": {
+  "suivi": 118,
+  "reclamation": 772,
+  "suivi ticket": 20,
+  "humain": 65,
+  "autre": 285
+ },
+ "repartition_intentions": {
+  "order_tracking": 118,
+  "complaint": 772,
+  "ticket_status": 20,
+  "human_handoff": 65,
+  "other": 285
+ },
+ "classes": [
+  "order_tracking",
+  "complaint",
+  "ticket_status",
+  "human_handoff",
+  "other"
+ ],
+ "test_etiquettes_professeur": {
+  "modele": {
+   "exemples": 335,
+   "exactitude": 0.707,
+   "f1_macro": 0.508
+  },
+  "modele_avec_seuil": {
+   "couverture": 0.373,
+   "exactitude": 0.856
+  },
+  "regles_seules": {
+   "exemples": 335,
+   "exactitude": 0.391,
+   "f1_macro": 0.351
+  },
+  "matrice": [
+   "| vrai \\ predit | suivi | reclamation | suivi ticket | humain | autre |",
+   "|---|---|---|---|---|---|",
+   "| suivi | 14 | 1 | 0 | 0 | 3 |",
+   "| reclamation | 18 | 153 | 0 | 2 | 32 |",
+   "| suivi ticket | 0 | 1 | 0 | 1 | 0 |",
+   "| humain | 1 | 3 | 0 | 8 | 3 |",
+   "| autre | 4 | 29 | 0 | 0 | 62 |"
+  ],
+  "matrice_valeurs": [
+   [
+    14,
+    1,
+    0,
+    0,
+    3
+   ],
+   [
+    18,
+    153,
+    0,
+    2,
+    32
+   ],
+   [
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    3,
+    0,
+    8,
+    3
+   ],
+   [
+    4,
+    29,
+    0,
+    0,
+    62
+   ]
+  ]
+ },
+ "ms_par_message_modele": 3.04,
+ "s_par_message_llm": 14.01
+}

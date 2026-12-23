@@ -1,0 +1,3 @@
+# Etape 7 : evaluation Ragas (pas dans l'image Docker de l'API)
+-r requirements.txt
+ragas>=0.4,<0.5

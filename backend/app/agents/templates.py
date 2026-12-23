@@ -28,20 +28,35 @@ THANKS = re.compile(r"^\s*(thanks|thank you|thx|ok|okay|great|perfect|bye|goodby
                     re.IGNORECASE)
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
+# Commande arretee : pas de date de livraison prevue a annoncer.
+STOPPED_STATUSES = {"canceled", "unavailable"}
+
+
 def day(valeur) -> str | None:
     """'2018-08-22 00:00:00' -> '2018-08-22'."""
     return str(valeur)[:10] if valeur else None
 
 
+def readable(iso: str) -> str:
+    """'2018-09-05' -> '5 September 2018' (le garde-fou accepte : jour, mois et annee viennent des faits)."""
+    try:
+        annee, mois, jour = (int(x) for x in str(iso)[:10].split("-"))
+        return f"{jour} {MONTHS[mois - 1]} {annee}"
+    except (ValueError, IndexError):
+        return str(iso)
+
+
 def tracking(faits: dict) -> str:
     phrases = [f"Order {faits['order_id']}: {faits['status_message']}"]
     if faits.get("delivered_date"):
-        phrases.append(f"It was delivered on {faits['delivered_date']}.")
+        phrases.append(f"It was delivered on {readable(faits['delivered_date'])}.")
         if faits.get("is_late"):
             phrases.append(f"It arrived {faits['days_late']} day(s) after the estimated date "
-                           f"({faits['estimated_delivery_date']}).")
-    elif faits.get("estimated_delivery_date"):
-        phrases.append(f"The estimated delivery date is {faits['estimated_delivery_date']}.")
+                           f"({readable(faits['estimated_delivery_date'])}).")
+    elif faits.get("estimated_delivery_date") and faits.get("status") not in STOPPED_STATUSES:
+        phrases.append(f"The estimated delivery date is {readable(faits['estimated_delivery_date'])}.")
         if faits.get("is_late"):
             phrases.append(f"It is {faits['days_late']} day(s) late.")
     return " ".join(phrases)
@@ -56,13 +71,13 @@ def complaint(faits: dict) -> str:
         texte = (f"You already have an open ticket #{faits['ticket_id']} ({probleme}) for order "
                  f"{faits['order_id']}. Its status is: {faits['ticket_status']}.")
     if faits.get("refund_requested_amount") is not None:
-        texte += (f" Your refund request of {faits['refund_requested_amount']:.2f} has been recorded "
+        texte += (f" Your refund request of R$ {faits['refund_requested_amount']:.2f} has been recorded "
                   "and will be reviewed by an advisor (simulated refund).")
     return texte + " Our support team will follow up with you here."
 
 
 def choose_order(commandes: list[dict], maximum: int = 5) -> str:
-    lignes = [f"- {c['order_id']} (purchased on {day(c['purchased_at'])}, status: {c['status']})"
+    lignes = [f"- {c['order_id']} (purchased on {readable(day(c['purchased_at']))}, status: {c['status']})"
               for c in commandes[:maximum]]
     return ("You have several orders. Which one is it about? Please reply with the order id:\n"
             + "\n".join(lignes))
@@ -87,8 +102,15 @@ def tickets_list(liste: list[dict], maximum: int = 5) -> str:
 def ticket_detail(ticket: dict) -> str:
     texte = (f"Ticket #{ticket['ticket_id']} ({CATEGORY_LABELS.get(ticket['category'], ticket['category'])}) "
              f"is {TICKET_STATUS_LABELS.get(ticket['status'], ticket['status'])}.")
-    if ticket.get("events"):
-        texte += f" Last update: {ticket['events'][-1]['message']}"
+    # Le client ne voit que ce que le conseiller a fait (message, decision de remboursement) :
+    # jamais l'historique technique (creation, codes de categorie, extrait de conversation).
+    for evenement in reversed(ticket.get("events") or []):
+        if evenement["author"] != "advisor":
+            continue
+        if evenement["event_type"] == "message":
+            return texte + f" Latest message from the advisor: {evenement['message']}"
+        if evenement["event_type"] == "refund":
+            return texte + f" {evenement['message']}"
     return texte
 
 

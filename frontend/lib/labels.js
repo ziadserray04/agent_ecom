@@ -13,7 +13,7 @@ export const ORDER_STATUS = {
 };
 
 export const TICKET_STATUS = {
-  open: ["Open", "wait"],
+  open: ["New", "wait"],
   waiting_advisor: ["Waiting for an advisor", "wait"],
   in_progress: ["In progress", "info"],
   resolved: ["Resolved", "ok"],
@@ -88,6 +88,21 @@ export function niceDateTime(value) {
   return date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+// "2 min ago" : temps relatif, pour la console (mis a jour regulierement par la page).
+export function relativeTime(value, now = Date.now()) {
+  const date = toDate(value);
+  if (!date) return "";
+  const seconds = Math.round((now - date.getTime()) / 1000);
+  if (seconds < 45) return "just now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days} d ago`;
+  return niceDate(value);
+}
+
 // Remplace les codes internes (late_delivery, waiting_advisor...) dans les textes de l'historique.
 const CODES = {
   ...Object.fromEntries(Object.entries(CATEGORY).map(([k, v]) => [k, v.toLowerCase()])),
@@ -101,6 +116,12 @@ export function humanize(text) {
     .replace(/\b(late_delivery|not_received|damaged_product|wrong_item|refund_request|human_request|waiting_advisor|in_progress|approved_simulated)\b/g, (code) => CODES[code])
     .replace(/^user:/gm, "Customer:")
     .replace(/^assistant:/gm, "Assistant:");
+}
+
+// Derniere ligne d'un texte, sans le prefixe "user:" ou "assistant:" (apercu d'un ticket dans la liste).
+export function lastLine(text) {
+  const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  return lines.length ? lines[lines.length - 1].replace(/^(user|assistant):\s*/, "") : "";
 }
 
 // Mode demo (soutenance) : active en ouvrant http://localhost:3000/?demo=1

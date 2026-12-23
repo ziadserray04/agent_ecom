@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-23 21:24",
+ "questions": 9,
+ "qwen": "qwen3.5:4b",
+ "measures": {
+  "trained": {
+   "agent_ok": 1.0,
+   "redige_par_le_moteur": 0.7777777777777778,
+   "sans_invention": 1.0,
+   "secondes": 0.32222222222222224,
+   "mots": 31.0
+  },
+  "qwen": {
+   "agent_ok": 1.0,
+   "redige_par_le_moteur": 0.6666666666666666,
+   "sans_invention": 1.0,
+   "secondes": 11.844444444444443,
+   "mots": 36.666666666666664
+  }
+ },
+ "ragas": [],
+ "examples": [
+  {
+   "set": "Olist",
+   "question": "Where is my order 00010242fe8c5a6d1ba2dd792cb16214?",
+   "trained": "We'd like to look into this with you. Order 00010242fe8c5a6d1ba2dd792cb16214: Your order has been delivered. It was delivered on 20 September 2017.",
+   "qwen": "Your order 00010242fe8c5a6d1ba2dd792cb16214 has been delivered on 2017-09-20 and is not late. We are glad to confirm that your purchase of R$ 72.19 was completed successfully.",
+   "seconds_trained": 2.2,
+   "seconds_qwen": 14.5
+  },
+  {
+   "set": "Olist",
+   "question": "My order 0017afd5076e074a48f1f1a4c7bac9c5 arrived very late, this is not acceptable.",
+   "trained": "I'm sorry for the delay. I have opened ticket #415 (late delivery) for order 0017afd5076e074a48f1f1a4c7bac9c5. Our support team will follow up with you here.",
+   "qwen": "I sincerely apologize that your order 0017afd5076e074a48f1f1a4c7bac9c5 was delivered 4 days late. Since a new ticket has been created for this issue, our support team will follow up on ticket 421 shortly.",
+   "seconds_trained": 0.1,
+   "seconds_qwen": 13.3
+  },
+  {
+   "set": "Olist",
+   "question": "My order 00010242fe8c5a6d1ba2dd792cb16214 arrived damaged, the box was broken.",
+   "trained": "I'm sorry for the trouble. I have opened ticket #416 (damaged product) for order 00010242fe8c5a6d1ba2dd792cb16214. Our support team will follow up with you here.",
+   "qwen": "I am sorry to hear that your order 00010242fe8c5a6d1ba2dd792cb16214 arrived with a damaged product. Since this is a new ticket, we have opened ticket #422 and our support team will follow up shortly.",
+   "seconds_trained": 0.1,
+   "seconds_qwen": 12.8
+  },
+  {
+   "set": "Olist",
+   "question": "I want a refund for my order 0017afd5076e074a48f1f1a4c7bac9c5.",
+   "trained": "I'm sorry for the trouble. I have opened ticket #417 (refund request) for order 0017afd5076e074a48f1f1a4c7bac9c5. Your refund request of R$ 853.39 has been recorded and will be reviewed by an advisor (simulated refund). Our support team will follow up with you here.",
+   "qwen": "I am sorry to hear about the delay with your order, and our support team will follow up regarding your refund request of R$ 853.39. Since this is a new ticket (ticket #423), an advisor will review it shortly as refunds are simulated in this demo.",
+   "seconds_trained": 0.1,
+   "seconds_qwen": 12.9
+  }
+ ]
+}

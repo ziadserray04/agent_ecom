@@ -1,6 +1,7 @@
 """Formats des requetes et des reponses de l'API (verifies automatiquement par FastAPI)."""
 from datetime import date, datetime
 
+
 from pydantic import BaseModel, Field
 
 ID_OLIST = r"^[0-9a-f]{32}$"
@@ -83,6 +84,29 @@ class ChatRequest(BaseModel):
         default=None, pattern=ID_OLIST, description="Leave empty to start a new conversation.")
 
 
+class CompareRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000, examples=["My order is very late"])
+    # Commande dont parlait la conversation : la comparaison repart d'une conversation vierge.
+    order_id: str | None = Field(default=None, pattern=ID_OLIST)
+
+
+class EngineReply(BaseModel):
+    reply: str
+    agent: str
+    intent: str | None
+    source: str                 # trained (notre redacteur), llm (Qwen) ou template
+    triage_source: str | None = None
+    triage_confidence: float | None = None
+    escalated: bool
+    seconds: float
+
+
+class CompareResponse(BaseModel):
+    """La meme question posee a notre modele et a Qwen. Rien n'est enregistre."""
+    trained: EngineReply
+    qwen: EngineReply
+
+
 class ChatResponse(BaseModel):
     conversation_id: str
     reply: str
@@ -93,6 +117,41 @@ class ChatResponse(BaseModel):
     escalated: bool
     source: str
     llm_available: bool
+    triage_source: str | None = None       # rules, model (entraine par l'equipe), llm ou context
+    triage_confidence: float | None = None  # probabilite donnee par le modele entraine
+
+
+class ModelPredictRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class IntentProbability(BaseModel):
+    intent: str
+    probability: float
+
+
+class ModelPredictResponse(BaseModel):
+    """Page "Our model" : probabilites de notre modele entraine et qui repondrait dans l'application."""
+    available: bool
+    probabilities: list[IntentProbability]
+    predicted: str | None
+    confidence: float | None
+    threshold: float | None
+    model_ms: float | None
+    decision: str                  # rules, model (notre modele entraine) ou llm
+    decision_intent: str | None
+    reason: str
+
+
+class ModelInfoResponse(BaseModel):
+    available: bool
+    trained_at: str | None = None
+    examples: int | None = None
+    c: float | None = None
+    threshold: float | None = None
+    metrics: dict | None = None    # contenu de models/intent_metrics.json
+    writer: dict | None = None     # notre redacteur (models/response_writer_metrics.json)
+    comparison: dict | None = None # derniere comparaison notre modele / Qwen (comparer_modeles.py)
 
 
 class TicketEvent(BaseModel):
@@ -164,3 +223,56 @@ class StatusUpdateRequest(BaseModel):
 
 class RefundDecisionRequest(BaseModel):
     approve: bool
+
+
+# --- Etape 7 : aide IA conseiller, avis des clients, statistiques ---
+class AdvisorSuggestion(BaseModel):
+    """Ce que NOTRE modele comprend du ticket, et un brouillon de reponse a relire par le conseiller."""
+    intent: str | None
+    category: str | None
+    confidence: float | None
+    understood_by: str | None    # rules, model, ou None
+    customer_message: str
+    draft: str
+    written_by: str              # trained (notre redacteur) ou template
+    checked: bool                # le brouillon passe le garde-fou (faits de la base uniquement)
+
+
+class FeedbackRequest(BaseModel):
+    conversation_id: str | None = Field(default=None, pattern=ID_OLIST)
+    source: str = Field(pattern=r"^(trained|llm|template)$")
+    agent: str | None = Field(default=None, max_length=40)
+    intent: str | None = Field(default=None, max_length=40)
+    helpful: bool
+    question: str | None = Field(default=None, max_length=1000)
+    reply: str = Field(min_length=1, max_length=4000)
+
+
+class FeedbackSummary(BaseModel):
+    source: str
+    up: int
+    down: int
+    total: int
+    rate: float | None
+
+
+class FeedbackSummaryResponse(BaseModel):
+    available: bool                    # False : table absente (lancer scripts/init_support_db.py)
+    sources: list[FeedbackSummary] = []
+
+
+class AdvisorStats(BaseModel):
+    total: int
+    open: int
+    waiting: int
+    done: int
+    escalated: int
+    refunds_pending: int
+    refunds_approved: int
+    refunds_rejected: int
+    approved_amount: float
+    pending_amount: float
+    by_category: dict[str, int]
+    first_reply_minutes: float | None
+    replied_tickets: int
+    feedback: list[FeedbackSummary] | None

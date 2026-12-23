@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import DeliveryTrack from "../components/DeliveryTrack";
+import { ArrowIcon } from "../components/Icons";
 import { api, session } from "../lib/api";
 
 const DEMO_CUSTOMERS = [
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [customerId, setCustomerId] = useState("");
   const [error, setError] = useState("");
+  const [shakeKey, setShakeKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [demo, setDemo] = useState(false);
 
@@ -45,6 +47,7 @@ export default function LoginPage() {
       router.push("/chat");
     } catch (err) {
       setError(friendlyError(err));
+      setShakeKey((k) => k + 1);
       setBusy(false);
     }
   }
@@ -52,6 +55,9 @@ export default function LoginPage() {
   return (
     <div className="auth">
       <section className="auth-hero">
+        <span className="aurora one" />
+        <span className="aurora two" />
+        <span className="aurora three" />
         <div className="brand"><span className="logo">SC</span> Support Center</div>
 
         <div>
@@ -62,10 +68,13 @@ export default function LoginPage() {
           </p>
           <div className="preview" aria-hidden="true">
             <div className="q">Where is my order?</div>
-            <div className="a">
-              <p>Your order is on its way.</p>
-              <DeliveryTrack step={2} animate />
-              <small>Expected delivery: 13 Aug</small>
+            <div className="stage">
+              <div className="typing"><span /><span /><span /></div>
+              <div className="a">
+                <p>Your order is on its way.</p>
+                <DeliveryTrack step={2} animate delay={2.6} />
+                <small>Expected delivery: 13 Aug</small>
+              </div>
             </div>
           </div>
         </div>
@@ -80,7 +89,7 @@ export default function LoginPage() {
             <p className="intro">Use your customer ID to see your orders and chat with us.</p>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); signIn(customerId); }}>
+          <form key={shakeKey} className={shakeKey ? "shake" : ""} onSubmit={(e) => { e.preventDefault(); signIn(customerId); }}>
             {error && <div className="alert" role="alert">{error}</div>}
             <div className="field">
               <label htmlFor="customer-id">Customer ID</label>
@@ -94,7 +103,7 @@ export default function LoginPage() {
               />
             </div>
             <button type="submit" disabled={busy || !customerId.trim()}>
-              {busy ? "Signing in..." : "Sign in"}
+              {busy ? <><span className="spinner" /> Signing in...</> : <>Sign in <ArrowIcon className="btn-icon" /></>}
             </button>
           </form>
 
